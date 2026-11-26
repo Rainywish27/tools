@@ -1,0 +1,220 @@
+/* ============================================================
+   Brand dei tool: colori, font e testata dei due gruppi.
+   Il gruppo attivo è in <html data-brand="…">, impostato da brand.js.
+
+   Le pagine usano solo i nomi per ruolo qui sotto (--accento,
+   --secondo, --evidenza…), mai i colori dei gruppi: così ogni
+   gruppo è un solo blocco di valori.
+   ============================================================ */
+
+/* ---------- Sweet 'n' Queer (manuale d'identità SnQ: fucsia, giallo, turchese, blu notte) ---------- */
+:root,
+:root[data-brand="sweet-n-queer"] {
+  --bg: #FDD93E;               /* giallo pieno */
+  --surface: #FFFFFF;
+  --ink: #002851;              /* blu notte */
+  --muted: #34507C;
+  --line: #002851;
+  --focus: #002851;
+  --danger: #75004B;           /* bordeaux */
+
+  --accento: #CD4097;          /* fucsia: azione principale */
+  --accento-ombra: #8F2A6B;
+  --su-accento: #FFFFFF;
+  --secondo: #2EBEC0;          /* turchese: seconda azione, stato "fatto" */
+  --secondo-ombra: #36A9A7;
+  --su-secondo: #002851;
+  --pieno-fondo: #002851;      /* pulsante pieno */
+  --pieno-testo: #F1C319;
+  --evidenza: #F1C319;         /* giallo: azione da non perdere */
+  --su-evidenza: #002851;
+
+  --blocco-bg: #75004B;
+  --blocco-fg: #FFFFFF;
+  --avviso-bg: #4169B0;
+  --avviso-fg: #FFFFFF;
+  --velo: rgba(0, 32, 66, 0.62);
+
+  --marchio-fondo: #002851;
+  --marchio-luce: #F1C319;
+  --marchio-testo: #FFFFFF;
+  --striscia: linear-gradient(90deg,
+    #E2443A 0 16.66%, #F47B20 0 33.33%, #F1C319 0 50%,
+    #2EBEC0 0 66.66%, #4169B0 0 83.33%, #CD4097 0 100%);
+  --logo: url("sweet-n-queer/pittogramma.png"), url("sweet-n-queer/scritta.png");
+  --logo-dim: auto 44px, auto 26px;
+  --logo-pos: left center, 50px center;
+  --logo-largo: 213px;
+  --logo-alto: 44px;
+
+  --font-testo: "Avenir Next", "Avenir", "Nunito", "Segoe UI Variable", system-ui, sans-serif;
+  --font-titoli: var(--font-testo);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root,
+  :root[data-brand="sweet-n-queer"] {
+    --bg: #002851;
+    --surface: #0B3D74;
+    --ink: #FFF4CC;
+    --muted: #B8CBE6;
+    --line: #3F6AA3;
+    --focus: #F1C319;
+    --danger: #FF9CC8;
+    --pieno-fondo: #F1C319;
+    --pieno-testo: #002851;
+    --blocco-bg: #FF9CC8;
+    --blocco-fg: #002851;
+    --avviso-bg: #F1C319;
+    --avviso-fg: #002851;
+    color-scheme: dark;
+  }
+}
+
+/* ---------- Piccola Manovra (Piccola-manovra_Schema-immagine-coordinata.md) ----------
+   Inchiostro e carta fanno quasi tutto, l'arancio Gargantua dà la scintilla
+   ma su fondo chiaro non colora mai il testo. Il rosso per gli errori non è
+   un colore del gruppo: serve solo a segnalare un problema. */
+:root[data-brand="piccola-manovra"] {
+  --bg: #E9E8E3;               /* carta */
+  --surface: #F6F5F1;
+  --ink: #1C1C1A;              /* inchiostro */
+  --muted: #64635D;            /* polvere */
+  --line: #1C1C1A;
+  --focus: #1C1C1A;
+  --danger: #A3261B;
+
+  --accento: #EE7A22;          /* arancio Gargantua, con testo inchiostro */
+  --accento-ombra: #B5561A;
+  --su-accento: #1C1C1A;
+  --secondo: #1C1C1A;
+  --secondo-ombra: #000000;
+  --su-secondo: #E9E8E3;
+  --pieno-fondo: #1C1C1A;
+  --pieno-testo: #EE7A22;
+  --evidenza: #EE7A22;
+  --su-evidenza: #1C1C1A;
+
+  --blocco-bg: #A3261B;
+  --blocco-fg: #FFFFFF;
+  --avviso-bg: #64635D;
+  --avviso-fg: #FFFFFF;
+  --velo: rgba(28, 28, 26, 0.66);
+
+  --marchio-fondo: #1C1C1A;
+  --marchio-luce: #EE7A22;
+  --marchio-testo: #E9E8E3;
+  /* Traiettoria tratteggiata della navicella */
+  --striscia: repeating-linear-gradient(90deg, #EE7A22 0 14px, #1C1C1A 14px 24px);
+  --logo: url("piccola-manovra/logo-orizzontale-negativo.svg");
+  --logo-dim: contain;
+  --logo-pos: left center;
+  --logo-largo: 281px;
+  --logo-alto: 28px;
+
+  --font-testo: "Space Mono", "Courier New", monospace;
+  --font-titoli: "Anton", Impact, "Arial Narrow", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-brand="piccola-manovra"] {
+    --bg: #1C1C1A;
+    --surface: #2B2B28;
+    --ink: #E9E8E3;
+    --muted: #A8A7A0;
+    --line: #55544E;
+    --focus: #EE7A22;
+    --danger: #FF8F7A;
+    --accento-ombra: #A9531A;
+    --secondo: #E9E8E3;
+    --secondo-ombra: #9E9D97;
+    --su-secondo: #1C1C1A;
+    --pieno-fondo: #EE7A22;
+    --pieno-testo: #1C1C1A;
+    --blocco-bg: #FF8F7A;
+    --blocco-fg: #1C1C1A;
+    --avviso-bg: #E9E8E3;
+    --avviso-fg: #1C1C1A;
+    --velo: rgba(0, 0, 0, 0.7);
+    --marchio-fondo: #121211;
+    color-scheme: dark;
+  }
+}
+/* Anton è solo maiuscolo e ha un solo peso */
+:root[data-brand="piccola-manovra"] h1,
+:root[data-brand="piccola-manovra"] h2 {
+  font-family: var(--font-titoli);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Testata: logo che porta al menu, cambio di gruppo a destra ---------- */
+.marchio {
+  background: var(--marchio-fondo);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
+  min-height: 60px;
+}
+.marchio .al-menu {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  text-decoration: none;
+  border-radius: 12px;
+}
+.marchio .al-menu:focus-visible { outline: 3px solid var(--marchio-luce); outline-offset: 4px; }
+.marchio .logo {
+  display: block;
+  width: var(--logo-largo);
+  max-width: 100%;
+  height: 44px;
+  background-image: var(--logo);
+  background-size: var(--logo-dim);
+  background-position: var(--logo-pos);
+  background-repeat: no-repeat;
+}
+:root[data-brand="piccola-manovra"] .marchio .logo { height: var(--logo-alto); }
+
+.arcobaleno { height: 6px; background: var(--striscia); }
+
+/* Il select trasparente copre l'etichetta: si tocca l'etichetta, si apre la scelta nativa del sistema. */
+.gruppo {
+  position: relative;
+  margin-left: auto;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 2px solid color-mix(in srgb, var(--marchio-testo) 45%, transparent);
+  border-radius: 999px;
+  color: var(--marchio-testo);
+  font-family: var(--font-testo);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gruppo:hover { border-color: var(--marchio-luce); }
+.gruppo:focus-within { outline: 3px solid var(--marchio-luce); outline-offset: 2px; }
+.gruppo-ic { width: 20px; height: 20px; fill: currentColor; flex: none; }
+.gruppo select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px; /* niente zoom automatico su iPhone */
+  border: 0;
+  margin: 0;
+}
+.gruppo select option { color: #1C1C1A; background: #FFFFFF; }
+@media (max-width: 560px) {
+  .gruppo { padding: 0; justify-content: center; width: 44px; }
+  .gruppo-testo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
