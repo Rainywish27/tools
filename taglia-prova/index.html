@@ -295,7 +295,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     <p id="avanzaTesto" class="nota" role="status">Leggo l’audio…</p>
     <div class="barra"><i id="avanzaBarra"></i></div>
   </div>
-  <div><button id="btnCrea" class="grande" type="button" disabled="">Crea i tagli</button></div>
+  <div><button id="btnCrea" class="grande" type="button" disabled="">Mostra i brani</button></div>
 </main>
 
 <!-- ====== Schermata 2: brani ====== -->
@@ -332,7 +332,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
       </span>
     </summary>
     <div class="campi">
-      <p class="nota">Serve se tutti i brani sono in anticipo o in ritardo: positivo = più tardi.</p>
+      <p class="nota">Se tutti i brani partono qualche secondo prima del canto, scrivi un numero positivo (per esempio 3); se partono a canto già iniziato, un numero negativo (per esempio −3).</p>
       <label for="rSposta">Secondi</label>
       <div class="sposta-riga">
         <span class="oro" aria-hidden="true">
@@ -352,10 +352,10 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
       <div class="barra"><i id="occupatoBarra"></i></div>
     </div>
     <div class="bottoni">
-      <button id="btnZip" class="grande" type="button">Scarica ZIP</button>
-      <button id="btnCondividi" class="grande secondo" type="button">Salva le modifiche (.md)</button>
+      <button id="btnZip" class="grande" type="button">Scarica i brani (ZIP)</button>
+      <button id="btnCondividi" class="grande secondo" type="button">Scarica le modifiche (.md)</button>
     </div>
-    <p id="notaCondividi" class="nota">«Salva le modifiche» crea un file .md con i titoli e i tempi attuali di tutti i brani. Ricaricalo insieme all’audio, al posto del file dei parziali, per riprendere il lavoro in un secondo momento.</p>
+    <p id="notaCondividi" class="nota">Il lavoro resta solo in questa pagina: per riprenderlo più tardi, scarica le modifiche e ricaricale con la registrazione.</p>
   </div>
 </main>
 
@@ -363,7 +363,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
 <main id="sFatto" class="schermata" hidden="">
   <div class="fatto">
     <div class="segno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 16.6 4.9 12.3a1.3 1.3 0 0 1 1.8-1.8l2.5 2.5 7.9-7.9a1.3 1.3 0 0 1 1.8 1.8l-8.8 8.8a1.3 1.3 0 0 1-1.9 0z"></path></svg></div>
-    <h1 id="fattoTitolo">Tracce pronte</h1>
+    <h1 id="fattoTitolo">Brani scaricati</h1>
     <p id="fattoTesto"></p>
     <div class="comandi">
       <button id="btnTorna" class="pieno" type="button">Torna ai brani</button>
@@ -383,7 +383,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
       <select id="eRating"></select>
     </label>
   </div>
-  <div id="pTotale" class="mappa mappa-tot" aria-hidden="true" title="Posizione del brano nella traccia">
+  <div id="pTotale" class="mappa mappa-tot" aria-hidden="true" title="Posizione del brano nella registrazione">
     <div id="pBandaTot" class="banda"></div>
   </div>
   <div class="due">
@@ -397,7 +397,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
 
   <div class="player" role="group" aria-label="Riascolta e scegli i punti di taglio">
     <div id="pTempo" class="tempo">00:00:00.0</div>
-    <div id="pOnda" class="onda" role="slider" tabindex="0" aria-label="Posizione nell’audio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div id="pOnda" class="onda" role="slider" tabindex="0" aria-label="Posizione nella registrazione" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <canvas id="pOndaCv" class="onda-cv"></canvas>
       <div id="pTesta" class="onda-testa"><span class="onda-pallino"></span></div>
     </div>
@@ -426,9 +426,9 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
 <!-- ====== Conferma uscita al menu ====== -->
 <dialog id="dUscita" aria-labelledby="dUscitaT">
   <h2 id="dUscitaT" tabindex="-1" autofocus="">Tornare al menu?</h2>
-  <p>Il lavoro su questa prova (tagli e giudizi non ancora esportati) andrà perso.</p>
+  <p>Se esci, perdi le correzioni a titoli, giudizi e tempi che non hai scaricato nel file .md.</p>
   <div class="bottoni">
-    <button id="uEsci" type="button" class="pieno">Esci senza salvare</button>
+    <button id="uEsci" type="button" class="pieno">Esci comunque</button>
     <button id="uResta" type="button">Resta qui</button>
   </div>
 </dialog>
@@ -684,15 +684,15 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
       function avvisa(t) { a.problems.push({ lvl: 'warn', txt: t }); }
 
       if (s == null) blocca('L’inizio «' + esc(r.iniBad || '') + '» non è un tempo valido. Tocca la matita e scrivilo come ore:minuti:secondi.');
-      if (r.finBad) blocca('La fine «' + esc(r.finBad) + '» non è un tempo valido. Tocca la matita e correggila.');
+      if (r.finBad) blocca('La fine «' + esc(r.finBad) + '» non è un tempo valido. Tocca la matita e scrivila come ore:minuti:secondi.');
       else if (e == null && s != null) blocca('Il brano non ha una fine. Tocca la matita: ascolta e segna il punto in cui finisce.');
-      if (s != null && e != null && e <= s) blocca('La fine (' + fmt(r.end) + ') viene prima dell’inizio (' + fmt(r.start) + ').');
-      if (s != null && s >= dur) blocca('L’inizio (' + fmt(r.start) + ') è oltre la fine dell’audio, che dura ' + fmt(dur) + '. Non c’è niente da tagliare.');
+      if (s != null && e != null && e <= s) blocca('La fine (' + fmt(r.end) + ') viene prima dell’inizio (' + fmt(r.start) + '). Tocca la matita e correggi i tempi.');
+      if (s != null && s >= dur) blocca('L’inizio (' + fmt(r.start) + ') viene dopo la fine della registrazione (' + fmt(dur) + '). Controlla di aver caricato la registrazione completa, oppure correggi i tempi con la matita.');
 
       var effE = e;
       if (!a.blocked) {
         if (e > dur) {
-          avvisa('La fine (' + fmt(r.end) + ') è oltre la fine dell’audio (' + fmt(dur) + '): il brano viene tagliato fin dove arriva l’audio, mancano circa ' + fmtDur(e - dur) + '.');
+          avvisa('La fine (' + fmt(r.end) + ') è oltre la fine della registrazione (' + fmt(dur) + '): il brano viene tagliato fin dove arriva la registrazione, mancano circa ' + fmtDur(e - dur) + '.');
           effE = dur;
         }
         if (effE - s < 30) avvisa('Il brano dura solo ' + fmtDur(effE - s) + ': controlla inizio e fine.');
@@ -757,10 +757,11 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
   function disegna() {
     var lista = $('lista');
     lista.innerHTML = '';
-    var tot = S.rows.length, prob = 0;
+    var tot = S.rows.length, daCorreggere = 0, daControllare = 0;
     S.rows.forEach(function (r, idx) {
       var a = r.a;
-      if (a.problems.length) prob++;
+      if (a.blocked) daCorreggere++;
+      else if (a.warn) daControllare++;
       var li = document.createElement('li');
       li.className = 'riga' + (a.blocked ? ' blocco' : '');
 
@@ -768,7 +769,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
       chk.className = 'chk';
       var cb = document.createElement('input');
       cb.type = 'checkbox'; cb.checked = r.sel; cb.disabled = a.blocked;
-      cb.setAttribute('aria-label', 'Includi ' + a.file);
+      cb.setAttribute('aria-label', 'Seleziona ' + a.file);
       cb.addEventListener('change', function () { r.sel = cb.checked; aggiornaConto(); });
       chk.appendChild(cb);
 
@@ -776,7 +777,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
       corpo.className = 'corpo';
       var t = document.createElement('div');
       t.className = 'titolo';
-      t.textContent = p2(idx + 1) + '. ' + a.fileZip + (a.blocked ? '' : '.mp3') + (faccia(r.rating) ? '  ' + faccia(r.rating) : '');
+      t.textContent = p2(idx + 1) + '. ' + a.file + (faccia(r.rating) ? '  ' + faccia(r.rating) : '');
       var d = document.createElement('div');
       d.className = 'tempi';
       if (a.blocked) {
@@ -799,21 +800,24 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
         bl.type = 'button';
         bl.className = 'ic segnale' + (a.blocked ? '' : ' avvisa');
         bl.innerHTML = a.blocked ? ICONE.blocco : ICONE.avviso;
-        bl.setAttribute('aria-label', (a.blocked ? 'Problema: il brano non si può tagliare' : 'Avviso') + ' (' + a.problems.length + ')');
+        bl.setAttribute('aria-label', (a.blocked ? 'Da correggere: ' : 'Da controllare: ') + a.file);
+        bl.title = a.blocked ? 'Da correggere' : 'Da controllare';
         bl.setAttribute('aria-expanded', r.open ? 'true' : 'false');
         bl.addEventListener('click', function () { r.open = !r.open; disegna(); });
         az.appendChild(bl);
       }
       var bp = document.createElement('button');
-      bp.type = 'button'; bp.className = 'ic play'; bp.dataset.id = r.id;
+      bp.type = 'button'; bp.className = 'ic play'; bp.dataset.id = r.id; bp.dataset.nome = a.file;
       bp.innerHTML = ICONE.play; bp.disabled = a.blocked;
       bp.setAttribute('aria-label', 'Ascolta ' + a.file);
+      bp.title = 'Ascolta';
       bp.addEventListener('click', function () { anteprima(r); });
       az.appendChild(bp);
       var be = document.createElement('button');
       be.type = 'button'; be.className = 'ic';
       be.innerHTML = ICONE.matita;
       be.setAttribute('aria-label', 'Modifica ' + a.file);
+      be.title = 'Modifica';
       be.addEventListener('click', function () { apriModifica(r); });
       az.appendChild(be);
 
@@ -828,13 +832,17 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
       lista.appendChild(li);
     });
 
-    var s = tot + (tot === 1 ? ' brano' : ' brani') + ' · ' + (prob ? prob + (prob === 1 ? ' con problemi' : ' con problemi') : 'nessun problema') + ' · audio di ' + fmtDur(S.info.dur);
+    var stato = [];
+    if (daCorreggere) stato.push(daCorreggere + ' da correggere');
+    if (daControllare) stato.push(daControllare + ' da controllare');
+    if (!stato.length) stato.push('tutto a posto');
+    var s = tot + (tot === 1 ? ' brano' : ' brani') + ' · ' + stato.join(' · ') + ' · registrazione di ' + fmtDur(S.info.dur);
     $('riassunto').textContent = s;
     scriviGruppo();
     var nd = $('notaDurata');
     if (S.meta.durata && S.info.dur < S.meta.durata - 30) {
       nd.hidden = false;
-      nd.textContent = 'L’audio dura ' + fmtDur(S.info.dur) + ', mentre il cronometro dei parziali è arrivato a ' + fmtDur(S.meta.durata) + ': gli ultimi brani potrebbero non esserci.';
+      nd.textContent = 'La registrazione dura ' + fmtDur(S.info.dur) + ', mentre il cronometro dei parziali è arrivato a ' + fmtDur(S.meta.durata) + ': gli ultimi brani potrebbero non esserci.';
     } else nd.hidden = true;
     aggiornaConto();
     aggiornaPlay();
@@ -845,8 +853,8 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     var g = gruppo();
     var dalFile = (S.meta.gruppo && window.Gruppo) ? Gruppo.trova(S.meta.gruppo) : null;
     var t = 'Artista nei brani: ' + g.nome;
-    if (!S.meta.gruppo) t += '. Il file dei parziali non dice il gruppo: controlla quello in alto.';
-    else if (!dalFile) t += '. Il file dei parziali dice «' + S.meta.gruppo + '»: controlla il gruppo in alto.';
+    if (!S.meta.gruppo) t += '. Il file dei parziali non indica il gruppo: se non è questo, cambialo con il pulsante delle frecce in alto a destra.';
+    else if (!dalFile) t += '. Il file dei parziali indica «' + S.meta.gruppo + '», che non conosco: scegli il gruppo giusto con il pulsante delle frecce in alto a destra.';
     else if (dalFile.id === g.id) t += ' (dal file dei parziali).';
     else t += '. Il file dei parziali diceva «' + dalFile.nome + '».';
     $('notaGruppo').textContent = t;
@@ -917,7 +925,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     }).catch(function (err) {
       $('avanza').hidden = true;
       $('errCarica').textContent = err && err.message === 'md'
-        ? 'Nel file dei parziali non trovo la tabella dei brani. Serve il file .md esportato dalla pagina dei parziali.'
+        ? 'Nel file dei parziali non trovo la tabella dei brani. Serve il file .md scaricato da «Parziali della prova».'
         : 'Non riesco a leggere questo MP3. Controlla che sia la registrazione dell’H2n in formato MP3.';
     }).then(function () { aggiornaZone(); });
   });
@@ -928,7 +936,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     var m = document.querySelector('.al-menu');
     if (!m) return;
     m.addEventListener('click', function (e) {
-      if (!S.audioFile) return;            // niente di caricato: esci subito
+      if (!S.rows.length) return;          // nessun brano ancora mostrato: niente da perdere, esci subito
       e.preventDefault();
       $('dUscita').showModal();
     });
@@ -956,9 +964,12 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
       var on = in_corso && String(anteprimaId) === b.dataset.id;
       b.classList.toggle('attivo', on);
       b.innerHTML = on ? ICONE.pausa : ICONE.play;
+      b.setAttribute('aria-label', (on ? 'Pausa: ' : 'Ascolta ') + (b.dataset.nome || ''));
+      b.title = on ? 'Pausa' : 'Ascolta';
     });
     $('pGioca').innerHTML = in_corso ? ICONE.pausa : ICONE.play;
     $('pGioca').setAttribute('aria-label', in_corso ? 'Pausa' : 'Ascolta');
+    $('pGioca').title = in_corso ? 'Pausa' : 'Ascolta';
   }
   audio.addEventListener('timeupdate', function () {
     if (stopAt != null && audio.currentTime >= stopAt) { audio.pause(); stopAt = null; }
@@ -1204,7 +1215,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     if (ini > maxFin) ini = maxFin;
     if (fin != null && fin > maxFin) fin = maxFin;
     if (fin != null && fin <= ini) {
-      $('eErr').textContent = 'La fine deve venire dopo l’inizio (l’audio dura ' + fld(maxFin) + ').';
+      $('eErr').textContent = 'La fine deve venire dopo l’inizio (la registrazione dura ' + fld(maxFin) + ').';
       return;
     }
     // Qualunque modifica dei tempi rende il brano «preciso»: da qui in poi vale esatto, senza cuscinetto, e in lista i tempi vanno sottolineati.
@@ -1334,7 +1345,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
       occupato(false);
-      fatto('Tracce pronte', 'Ho creato ' + sel.length + (sel.length === 1 ? ' brano' : ' brani') + ' nel file ' + nomeZip() + '. Lo trovi tra i download del tuo dispositivo.');
+      fatto('Brani scaricati','Ho creato ' + sel.length + (sel.length === 1 ? ' brano' : ' brani') + ' nel file ' + nomeZip() + '. Lo trovi tra i download del tuo dispositivo.');
     }).catch(function () {
       occupato(false);
       $('conto').textContent = 'Non sono riuscito a preparare lo ZIP. Prova con meno brani alla volta.';
@@ -1371,7 +1382,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     a.href = url; a.download = nome;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
-    fatto('Modifiche salvate', 'Ho creato il file ' + nome + ' con i titoli e i tempi attuali di tutti i brani. Lo trovi tra i download del tuo dispositivo. Per riprendere, ricaricalo insieme all’audio al posto del file dei parziali.');
+    fatto('Modifiche scaricate', 'Ho creato il file ' + nome + ' con i titoli e i tempi attuali di tutti i brani. Lo trovi tra i download del tuo dispositivo. Per riprendere, ricaricalo insieme alla registrazione al posto del file dei parziali.');
   });
 
   /* ---------- Schermata 3 ---------- */
