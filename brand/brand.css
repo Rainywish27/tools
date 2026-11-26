@@ -106,10 +106,11 @@
   --marchio-testo: #E9E8E3;
   /* Traiettoria tratteggiata della navicella */
   --striscia: repeating-linear-gradient(90deg, #EE7A22 0 14px, #1C1C1A 14px 24px);
+  /* Barra del sito: logo Orizzontale (striscia bassa, MANOVRA non si allarga) */
   --logo: url("piccola-manovra/logo-orizzontale-negativo.svg");
   --logo-dim: contain;
   --logo-pos: left center;
-  --logo-largo: 281px;
+  --logo-largo: 276px;
   --logo-alto: 28px;
 
   --font-testo: "Space Mono", "Courier New", monospace;
@@ -137,6 +138,14 @@
     --velo: rgba(0, 0, 0, 0.7);
     --marchio-fondo: #121211;
     color-scheme: dark;
+  }
+}
+/* Su telefono nella barra va il Simbolo piccolo (sotto i 40 px: anello spesso, navicella a un punto) */
+@media (max-width: 560px) {
+  :root[data-brand="piccola-manovra"] {
+    --logo: url("piccola-manovra/simbolo-piccolo-negativo.svg");
+    --logo-largo: 32px;
+    --logo-alto: 32px;
   }
 }
 /* Anton è solo maiuscolo e ha un solo peso */

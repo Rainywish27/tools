@@ -27,6 +27,7 @@
       nome: 'Piccola Manovra',
       alias: ['pm'],
       barra: '#1C1C1A',
+      favicon: 'piccola-manovra/favicon.svg', // relativo a questa cartella brand/
       font: 'https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap'
     }
   ];
@@ -97,6 +98,22 @@
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute('content', g.barra);
     caricaFont(g);
+    impostaFavicon(g);
+  }
+
+  // Favicon del gruppo, se ne ha una; senza, resta quella predefinita del browser.
+  var cartellaBrand = (document.currentScript && document.currentScript.src) || location.href;
+  function impostaFavicon(g) {
+    var l = document.querySelector('link[rel="icon"][data-brand]');
+    if (!g.favicon) { if (l) l.remove(); return; }
+    if (!l) {
+      l = document.createElement('link');
+      l.rel = 'icon';
+      l.type = 'image/svg+xml';
+      l.setAttribute('data-brand', '');
+      document.head.appendChild(l);
+    }
+    l.href = new URL(g.favicon, cartellaBrand).href;
   }
 
   /* ---------- Cambio di gruppo nella barra ---------- */
