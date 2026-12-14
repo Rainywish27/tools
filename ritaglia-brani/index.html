@@ -349,7 +349,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
       <p id="notaMancanti" class="nota" hidden=""></p>
       <p id="notaGruppo" class="nota"></p>
     </div>
-    <button id="btnIndietro" type="button">Aggiungi o togli file</button>
+    <button id="btnIndietro" type="button">Cambia file</button>
   </div>
 
   <p class="nota">Ogni brano parte dal file intero. Tocca la matita per cambiare titolo e giudizio e per ritagliare inizio e fine: i tempi ritagliati restano sottolineati. Se un file contiene più canzoni, duplicalo con il tasto copia e ritaglia ogni copia.</p>
@@ -1068,7 +1068,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     var nm = $('notaMancanti');
     nm.hidden = !S.mancanti.length;
     nm.textContent = S.mancanti.length
-      ? 'Nel lavoro salvato ci sono brani anche ' + (S.mancanti.length === 1 ? 'del file ' : 'dei file ') + S.mancanti.join(', ') + ', che non hai caricato. Per ritrovarli, tocca «Aggiungi o togli file» e aggiungi ' + (S.mancanti.length === 1 ? 'quel file.' : 'quei file.')
+      ? 'Nel lavoro salvato ci sono brani anche ' + (S.mancanti.length === 1 ? 'del file ' : 'dei file ') + S.mancanti.join(', ') + ', che non hai caricato. Per ritrovarli, tocca «Cambia file» e ' + (S.mancanti.length === 1 ? 'aggiungilo.' : 'aggiungili.')
       : '';
     aggiornaConto();
     aggiornaPlay();
