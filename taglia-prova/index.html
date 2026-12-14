@@ -55,7 +55,6 @@ button:focus-visible, input:focus-visible, summary:focus-visible, label.zona:foc
   outline: 3px solid var(--focus); outline-offset: 2px;
 }
 button.pieno { background: var(--pieno-fondo); color: var(--pieno-testo); border-color: var(--pieno-fondo); }
-button.pericolo { color: var(--danger); border-color: var(--danger); }
 
 /* Pulsante principale: caramella gommosa, bordo spesso sotto e riflesso in alto */
 .grande {
@@ -421,7 +420,6 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     <button id="eSalva" type="button" class="pieno">Salva</button>
     <button id="eChiudi" type="button">Chiudi</button>
   </div>
-  <button id="eTogli" type="button" class="pericolo" style="width:100%;margin-top:10px" hidden="">Elimina questa copia</button>
 </dialog>
 
 <!-- ====== Conferma uscita al menu ====== -->
@@ -846,8 +844,8 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     var g = gruppo();
     var dalFile = (S.meta.gruppo && window.Gruppo) ? Gruppo.trova(S.meta.gruppo) : null;
     var t = 'Artista nei brani: ' + g.nome;
-    if (!S.meta.gruppo) t += '. Il file dei parziali non indica il gruppo: se non è questo, cambialo con il pulsante delle frecce in alto a destra.';
-    else if (!dalFile) t += '. Il file dei parziali indica «' + S.meta.gruppo + '», che non conosco: scegli il gruppo giusto con il pulsante delle frecce in alto a destra.';
+    if (!S.meta.gruppo) t += '. Se non è giusto, cambialo in alto a destra.';
+    else if (!dalFile) t += '. Il file dei parziali indica «' + S.meta.gruppo + '»: scegli il gruppo giusto in alto a destra.';
     else if (dalFile.id === g.id) t += ' (dal file dei parziali).';
     else t += '. Il file dei parziali diceva «' + dalFile.nome + '».';
     $('notaGruppo').textContent = t;
@@ -1034,7 +1032,6 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     $('dTitolo').textContent = r.nuova ? 'Copia del brano ' + p2(S.rows.indexOf(r)) : 'Modifica il brano ' + p2(S.rows.indexOf(r) + 1);
     $('eChiudi').textContent = r.nuova ? 'Annulla' : 'Chiudi';   // per una copia nuova chiudere vuol dire rinunciarci
     $('eNome').value = r.name;
-    $('eTogli').hidden = !r.copia || !!r.nuova;   // una copia appena creata si toglie già con «Chiudi»
     if (!$('eRating').options.length) {
       var selR = $('eRating');
       var vuoto = document.createElement('option'); vuoto.value = ''; vuoto.textContent = '—'; selR.appendChild(vuoto);
@@ -1219,7 +1216,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     analizza(); disegna();
     apriModifica(c);
   }
-  // Toglie una copia e rimette il focus sulla matita del brano che la precedeva.
+  // Toglie una copia mai salvata (Annulla o Esc) e rimette il focus sulla matita del brano che la precedeva.
   function togliCopia(r) {
     var idx = S.rows.indexOf(r);
     if (idx < 0) return;
@@ -1229,13 +1226,6 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     var prima = S.rows[Math.max(0, idx - 1)];
     if (prima) fuocoSu(prima);
   }
-  $('eTogli').addEventListener('click', function () {
-    var r = edit.row;
-    if (!r || !r.copia) return;
-    edit.row = null;
-    $('dlg').close();
-    togliCopia(r);
-  });
 
   // Chiudere senza salvare (tasto Chiudi o Esc): una copia mai salvata non resta nella lista.
   function chiudiModifica() {
