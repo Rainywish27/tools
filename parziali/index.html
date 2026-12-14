@@ -228,7 +228,7 @@ dialog .errore { color: var(--danger); margin: 0 0 8px; min-height: 1.1em; font-
 <body>
 
 <header class="marchio">
-<a class="al-menu" href="../" aria-label="Tutti gli strumenti" title="Tutti gli strumenti">
+<a class="al-menu" href="../" aria-label="Torna al menu dei tool" title="Torna al menu">
   <span class="logo" aria-hidden="true"></span>
 </a>
 </header>
@@ -488,7 +488,6 @@ dialog .errore { color: var(--danger); margin: 0 0 8px; min-height: 1.1em; font-
         ? 'da ' + fmt(s.start) + ', in corso'
         : 'da ' + fmt(s.start) + ' a ' + fmt(s.end) + ' (durata ' + fmt(s.end - s.start) + ')';
       b.appendChild(t); b.appendChild(d);
-      b.dataset.riga = i;
       b.addEventListener('click', function () { apriModifica(i); });
       li.appendChild(b);
       lista.appendChild(li);
@@ -672,21 +671,13 @@ dialog .errore { color: var(--danger); margin: 0 0 8px; min-height: 1.1em; font-
     salva(); render(); disegnaNome();
     if (!$('export').hidden) apriExport();
     $('dlg').close();
-    fuocoSuRiga(indiceModifica);
   });
   conferma($('dElimina'), 'Tocca ancora per eliminare', function () {
     state.songs.splice(indiceModifica, 1);
     salva(); render(); disegnaNome();
     if (!$('export').hidden) apriExport();
     $('dlg').close();
-    // Il focus va sul brano che ha preso il posto di quello eliminato, o sull'ultimo rimasto.
-    fuocoSuRiga(Math.min(indiceModifica, state.songs.length - 1));
   });
-  // Dopo che la lista è stata ridisegnata, rimette il focus sulla riga del brano.
-  function fuocoSuRiga(i) {
-    var b = i >= 0 ? $('lista').querySelector('[data-riga="' + i + '"]') : null;
-    (b || $('btnChiudi')).focus();
-  }
 
   // ---------- Esportazione ----------
   function pulisci(t) { return (t || '').replace(/[|\r\n]+/g, ' ').trim(); }
