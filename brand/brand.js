@@ -126,9 +126,9 @@
     lab.innerHTML =
       '<svg class="gruppo-ic" viewBox="0 0 24 24" aria-hidden="true">' +
       '<path d="M7 6h11.2l-2.6-2.6L17 2l5 5-5 5-1.4-1.4L18.2 8H7V6zm10 12H5.8l2.6 2.6L7 22l-5-5 5-5 1.4 1.4L5.8 16H17v2z"/></svg>' +
-      '<span class="gruppo-testo">Cambia gruppo</span>';
+      '<span class="gruppo-testo" aria-hidden="true">Cambia gruppo</span>';
     scelta = document.createElement('select');
-    scelta.setAttribute('aria-label', 'Gruppo');
+    scelta.setAttribute('aria-label', 'Cambia gruppo'); // stesso nome del testo visibile, per i comandi vocali
     scelta.title = 'Cambia gruppo';
     GRUPPI.forEach(function (g) {
       var o = document.createElement('option');
