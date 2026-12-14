@@ -307,7 +307,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 <main id="sCarica" class="schermata">
   <div>
     <h1>Ritaglia i brani della prova</h1>
-    <p class="nota">Carica tutti i file audio di questa prova, uno per brano. Poi dai a ciascuno un titolo e un giudizio e ritaglia inizio e fine. Tutto avviene qui, sul tuo dispositivo: l’audio non viene inviato da nessuna parte.</p>
+    <p class="nota">Carica i file MP3 della prova, uno per brano. Il ritaglio avviene qui, sul tuo dispositivo: l’audio non viene inviato da nessuna parte.</p>
   </div>
 
   <div class="zone una">
@@ -347,6 +347,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
       <p id="riassunto" class="riassunto"></p>
       <p id="notaFalliti" class="nota" hidden=""></p>
       <p id="notaMancanti" class="nota" hidden=""></p>
+      <p id="notaGruppo" class="nota"></p>
     </div>
     <button id="btnIndietro" type="button">Aggiungi o togli file</button>
   </div>
@@ -436,7 +437,6 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     <button id="eSalva" type="button" class="pieno">Salva</button>
     <button id="eChiudi" type="button">Chiudi</button>
   </div>
-  <button id="eTogli" type="button" class="pericolo" style="width:100%;margin-top:10px" hidden="">Elimina questa copia</button>
 </dialog>
 
 <!-- ====== Conferma uscita al menu ====== -->
@@ -949,6 +949,8 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
       usati[a.file.toLowerCase()] = 1;
       // Il giudizio va nel nome del file, non nel titolo ID3.
       a.fileZip = a.file + (r.rating ? ' [' + r.rating + ']' : '');
+      // Copia con il titolo ancora preso dall'originale: va da controllare finché non lo cambi (ma si può anche tenere così).
+      if (r.copia && / \[copia\]$/.test(String(r.titolo || '').trim()) && !a.blocked) a.problems.push({ lvl: 'warn', txt: 'Questa copia ha ancora il titolo dell’originale: il file si chiamerà «' + esc(a.fileZip) + '.mp3». Tocca la matita per cambiarlo.' });
     });
   }
 
@@ -968,10 +970,11 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
   function disegna() {
     var lista = $('lista');
     lista.innerHTML = '';
-    var tot = S.rows.length, prob = 0, durTot = 0;
+    var tot = S.rows.length, daCorreggere = 0, daControllare = 0, durTot = 0;
     S.rows.forEach(function (r, idx) {
       var a = r.a;
-      if (a.problems.length) prob++;
+      if (a.blocked) daCorreggere++;
+      else if (a.problems.length) daControllare++;
       if (!a.blocked && r.sel) durTot += a.len;
       var li = document.createElement('li');
       li.className = 'riga' + (a.blocked ? ' blocco' : '');
@@ -1041,8 +1044,8 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
       var bc = document.createElement('button');
       bc.type = 'button'; bc.className = 'ic';
       bc.innerHTML = ICONE.copia;
-      bc.title = 'Duplica per un altro ritaglio';
-      bc.setAttribute('aria-label', 'Duplica ' + a.etichetta + ' per un altro ritaglio');
+      bc.title = 'Duplica';
+      bc.setAttribute('aria-label', 'Duplica ' + a.etichetta);
       bc.addEventListener('click', function () { duplica(r); });
       az.appendChild(bc);
 
@@ -1057,7 +1060,8 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
       lista.appendChild(li);
     });
 
-    $('riassunto').textContent = tot + (tot === 1 ? ' brano' : ' brani') + ' · ' + (prob ? prob + ' con problemi' : 'nessun problema');
+    $('riassunto').textContent = riassunto(tot, daCorreggere, daControllare);
+    scriviGruppo();
     var nf = $('notaFalliti');
     nf.hidden = !S.falliti.length;
     nf.textContent = S.falliti.length ? 'Non sono riuscito a leggere ' + (S.falliti.length === 1 ? 'il file ' : 'i file ') + S.falliti.join(', ') + ': non è un MP3 valido e non compare nell’elenco.' : '';
@@ -1069,6 +1073,24 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     aggiornaConto();
     aggiornaPlay();
   }
+  // Riga in alto, come in "Taglia la prova": quanti brani, cosa c'è da sistemare, quanti file.
+  function riassunto(tot, daCorreggere, daControllare) {
+    var stato = [tot + (tot === 1 ? ' brano' : ' brani')];
+    if (daCorreggere) stato.push(daCorreggere + ' da correggere');
+    if (daControllare) stato.push(daControllare + ' da controllare');
+    if (!daCorreggere && !daControllare) stato.push('tutto a posto');
+    // Quanti file sono stati letti: i brani possono essere di più, per le copie.
+    var nFile = S.rows.filter(function (r) { return !r.copia; }).length;
+    stato.push(nFile + (nFile === 1 ? ' file caricato' : ' file caricati'));
+    return stato.join(' · ');
+  }
+  function scriviGruppo() {
+    $('notaGruppo').textContent = 'Artista nei brani: ' + gruppo().nome + '. Se non è giusto, cambialo in alto a destra.';
+  }
+  // Cambio di gruppo dalla barra mentre si lavora: i file restano caricati, cambiano solo artista e nome dello ZIP.
+  document.addEventListener('cambiogruppo', function () {
+    if (!$('sBrani').hidden) scriviGruppo();
+  });
   // Dopo che la lista è stata ridisegnata, rimette il focus sul tasto dello stesso brano.
   function fuocoSu(r, tipo) {
     var idx = S.rows.indexOf(r);
@@ -1177,7 +1199,9 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
   function apriModifica(r) {
     audio.pause(); stopAt = null; anteprimaId = null;
     edit.row = r;
-    $('dTitolo').textContent = (r.nuova ? 'Nuova copia: brano ' : 'Modifica il brano ') + p2(S.rows.indexOf(r) + 1);
+    // Una copia nuova sta subito sotto l'originale: il titolo del dialogo dice il numero dell'originale.
+    $('dTitolo').textContent = r.nuova ? 'Copia del brano ' + p2(S.rows.indexOf(r)) : 'Modifica il brano ' + p2(S.rows.indexOf(r) + 1);
+    $('eChiudi').textContent = r.nuova ? 'Annulla' : 'Chiudi';   // per una copia nuova chiudere vuol dire rinunciarci
     $('eOrigine').textContent = 'File: ' + r.file.name + ' · dura ' + fmtDur(r.info.dur);
     $('eNome').value = r.titolo || '';
     $('eNome').placeholder = 'Per esempio Bella ciao';
@@ -1192,7 +1216,6 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     $('eFin').value = fld(r.end);
     $('eFin').placeholder = fld(r.info.dur);
     $('eErr').textContent = '';
-    $('eTogli').hidden = !r.copia || !!r.nuova;   // una copia appena creata si toglie già con «Chiudi»
     $('dlg').showModal();
     impostaFinestra();
     caricaFile(r).then(function () {
@@ -1349,12 +1372,14 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 
   /* ---------- Copie: più brani dallo stesso file ---------- */
   var nCopie = 0;
-  // La copia parte dallo stesso file e dagli stessi tagli, senza titolo: il titolo la distingue dall'originale.
+  // La copia parte dallo stesso file e dagli stessi tagli, senza giudizio, e con il titolo dell'originale più « [copia]»:
+  // così è chiaro che va cambiato (come in "Taglia la prova").
   function nuovaCopia(r) {
+    var t = String(r.titolo || '').trim();
     return {
       key: r.fileKey + '#' + (++nCopie), fileKey: r.fileKey, copia: true,
       file: r.file, info: r.info, url: null,
-      titolo: '', rating: '',
+      titolo: t ? t.replace(/ \[copia\]$/, '') + ' [copia]' : '', rating: '',
       start: r.start, end: r.end, edited: r.edited,
       sel: true, wasBlocked: false, open: false
     };
@@ -1369,7 +1394,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     // L'unico motivo per duplicare è un altro ritaglio: apro subito la modifica della copia.
     apriModifica(c);
   }
-  // Toglie una copia dalla lista e rimette il focus sulla matita del brano da cui era nata.
+  // Toglie una copia mai salvata (Annulla o Esc) e rimette il focus sulla matita del brano da cui era nata.
   function togliCopia(r) {
     var idx = S.rows.indexOf(r);
     if (idx < 0) return;
@@ -1381,13 +1406,6 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     var orig = S.cache[r.fileKey];
     if (orig && S.rows.indexOf(orig) >= 0) fuocoSu(orig, 'matita');
   }
-  $('eTogli').addEventListener('click', function () {
-    var r = edit.row;
-    if (!r || !r.copia) return;
-    edit.row = null;
-    $('dlg').close();
-    togliCopia(r);
-  });
   // Chiudere senza salvare (tasto Chiudi o Esc): una copia mai salvata non resta nella lista.
   function chiudiModifica() {
     var r = edit.row;
