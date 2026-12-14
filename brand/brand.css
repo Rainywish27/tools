@@ -110,7 +110,7 @@
   --logo: url("piccola-manovra/logo-orizzontale-negativo.svg");
   --logo-dim: contain;
   --logo-pos: left center;
-  --logo-largo: 290px;
+  --logo-largo: 289px;
   --logo-alto: 28px;
 
   --font-testo: "Ubuntu Mono", "Courier New", monospace;
@@ -148,7 +148,7 @@
     --logo-alto: 32px;
   }
 }
-/* Titoli in Londrina Solid, solo maiuscolo, come nella guida dell'immagine coordinata */
+/* Londrina Solid: titoli solo maiuscolo, un solo peso */
 :root[data-brand="piccola-manovra"] h1,
 :root[data-brand="piccola-manovra"] h2 {
   font-family: var(--font-titoli);
