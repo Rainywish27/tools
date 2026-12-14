@@ -316,7 +316,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
   </div>
 
   <h2 class="regola-tit">Regolazioni dei tagli</h2>
-  <p class="nota regola-intro">Ogni brano è tagliato con 2 secondi di margine prima e dopo. Se lo correggi a mano con la matita, valgono esatti l’inizio e la fine che scrivi tu, e in lista restano sottolineati. Se in un tratto ci sono due canzoni, duplicalo con il tasto copia e ritaglia ogni copia.</p>
+  <p class="nota regola-intro">Ogni brano è tagliato con 2 secondi di margine prima e dopo. Se lo correggi a mano con la matita, valgono esatti l’inizio e la fine che scrivi tu, e in lista restano sottolineati. Se un tratto ha due canzoni, duplicalo con il tasto copia.</p>
 
   <details class="regola" id="regolaSposta">
     <summary>
@@ -716,6 +716,8 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
       // Nome del file: numero del brano nella lista + titolo. Il numero dà l'ordine della prova e rende unico ogni nome.
       a.file = p2(idx + 1) + ' ' + a.base;
       if (a.noName && !a.blocked) a.problems.push({ lvl: 'warn', txt: 'Il brano non ha titolo: il file si chiamerà «' + esc(a.file) + '». Tocca la matita per darglielo.' });
+      // Copia con il titolo ancora preso dall'originale: va da controllare finché non lo cambi (ma si può anche tenere così).
+      if (r.copia && / \[copia\]$/.test(String(r.name || '').trim()) && !a.blocked) a.problems.push({ lvl: 'warn', txt: 'Questa copia ha ancora il titolo dell’originale: il file si chiamerà «' + esc(a.file) + '». Tocca la matita per cambiarlo.' });
       a.warn = a.problems.some(function (p) { return p.lvl === 'warn'; });
       r.a = a;
 
@@ -807,8 +809,8 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
       var bc = document.createElement('button');
       bc.type = 'button'; bc.className = 'ic';
       bc.innerHTML = ICONE.copia;
-      bc.title = 'Duplica per un altro ritaglio';
-      bc.setAttribute('aria-label', 'Duplica ' + a.file + ' per un altro ritaglio');
+      bc.title = 'Duplica';
+      bc.setAttribute('aria-label', 'Duplica ' + a.file);
       bc.addEventListener('click', function () { duplica(r); });
       az.appendChild(bc);
 
@@ -1028,7 +1030,9 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
   function apriModifica(r) {
     audio.pause(); stopAt = null;
     edit.row = r;
-    $('dTitolo').textContent = (r.nuova ? 'Nuova copia: brano ' : 'Modifica il brano ') + p2(S.rows.indexOf(r) + 1);
+    // Una copia nuova sta subito sotto l'originale: il titolo del dialogo dice il numero dell'originale.
+    $('dTitolo').textContent = r.nuova ? 'Copia del brano ' + p2(S.rows.indexOf(r)) : 'Modifica il brano ' + p2(S.rows.indexOf(r) + 1);
+    $('eChiudi').textContent = r.nuova ? 'Annulla' : 'Chiudi';   // per una copia nuova chiudere vuol dire rinunciarci
     $('eNome').value = r.name;
     $('eTogli').hidden = !r.copia || !!r.nuova;   // una copia appena creata si toglie già con «Chiudi»
     if (!$('eRating').options.length) {
@@ -1202,12 +1206,12 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
   });
   /* ---------- Copie: più brani dallo stesso tratto (come in "Ritaglia i brani") ---------- */
   var nCopie = 0;
-  // La copia parte dagli stessi tempi del brano, senza titolo né giudizio: il titolo la distingue.
+  // La copia parte dagli stessi tempi del brano, senza giudizio, e con il titolo dell'originale più « [copia]»: così è chiaro che va cambiato.
   function duplica(r) {
     audio.pause();
     var c = {
       id: 'c' + (++nCopie), copia: true, nuova: true,   // nuova: resta nella lista solo se viene salvata
-      name: '', rating: '',
+      name: r.name && String(r.name).trim() ? String(r.name).trim().replace(/ \[copia\]$/, '') + ' [copia]' : '', rating: '',
       start: r.start, end: r.end, iniBad: r.iniBad, finBad: r.finBad,
       edited: r.edited, sel: true, wasBlocked: false, open: false
     };
