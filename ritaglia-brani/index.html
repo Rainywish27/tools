@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <style id="claude-scrollbar">@layer claude-scrollbar{*{scrollbar-width:thin}html{scrollbar-color:rgb(128 128 128 / 50%) transparent}}</style>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#002851">
+<title>Ritaglia i brani</title>
+<link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/brand.js"></script>
+<style>
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; height: 100%; }
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-testo);
+  font-size: 16px;
+  line-height: 1.4;
+}
+[hidden] { display: none !important; }
+h1 { font-size: clamp(1.4rem, 5vw, 1.9rem); line-height: 1.15; margin: 0 0 6px; font-weight: 800; }
+h2 { font-size: 1.15rem; margin: 0 0 8px; font-weight: 800; }
+p { margin: 0; }
+.nota { color: var(--muted); font-size: 0.92rem; }
+
+.schermata {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+/* ---------- Pulsanti ---------- */
+button {
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 8px 14px;
+  min-height: 46px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled { cursor: not-allowed; opacity: 0.55; }
+button:focus-visible, input:focus-visible, summary:focus-visible, label.zona:focus-within, .chk input:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 2px;
+}
+button.pieno { background: var(--pieno-fondo); color: var(--pieno-testo); border-color: var(--pieno-fondo); }
+button.pericolo { color: var(--danger); border-color: var(--danger); }
+
+/* Pulsante principale: caramella gommosa, bordo spesso sotto e riflesso in alto */
+.grande {
+  position: relative;
+  border: 0;
+  border-radius: 999px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--su-accento);
+  background: var(--accento);
+  box-shadow: 0 5px 0 var(--accento-ombra);
+  margin-bottom: 5px;
+  min-height: 54px;
+  padding: 10px 22px;
+  transition: box-shadow 0.1s, transform 0.1s;
+}
+.grande::before {
+  content: "";
+  position: absolute;
+  left: 9%; right: 9%; top: 6px; height: 28%;
+  border-radius: 999px;
+  background: linear-gradient(rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+.grande.secondo { background: var(--secondo); color: var(--su-secondo); box-shadow: 0 5px 0 var(--secondo-ombra); }
+.grande:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--accento-ombra); }
+.grande.secondo:active:not(:disabled) { box-shadow: 0 1px 0 var(--secondo-ombra); }
+.grande:disabled { opacity: 0.5; }
+
+input[type="text"], input[type="number"], select {
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 8px 14px;
+  min-height: 46px;
+  width: 100%;
+  min-width: 0;
+}
+#eRating { font-weight: 700; }
+svg { display: block; }
+.ic svg, .grande svg { width: 22px; height: 22px; fill: currentColor; }
+
+/* ---------- Schermata 1: carica ---------- */
+.zone { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .zone { grid-template-columns: 1fr 1fr; } }
+label.zona {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  text-align: center;
+  padding: 22px 16px;
+  background: var(--surface);
+  border: 3px dashed var(--line);
+  border-radius: 24px;
+  cursor: pointer;
+  touch-action: manipulation;
+  position: relative;
+}
+label.zona input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+label.zona.sopra { border-color: var(--accento); background: color-mix(in srgb, var(--accento) 12%, var(--surface)); }
+label.zona.pieno { border-style: solid; border-color: var(--secondo); }
+label.zona .tipo { font-weight: 800; font-size: 1.05rem; }
+label.zona .stato { color: var(--muted); font-size: 0.92rem; overflow-wrap: anywhere; }
+label.zona .nomefile { font-weight: 700; overflow-wrap: anywhere; }
+label.zona svg { width: 34px; height: 34px; fill: var(--accento); margin-bottom: 2px; }
+label.zona.pieno svg { fill: var(--secondo-ombra); }
+.errore { color: var(--danger); font-weight: 700; min-height: 1.2em; }
+.avanza { display: grid; gap: 8px; }
+.barra { height: 14px; border-radius: 999px; background: var(--surface); border: 2px solid var(--line); overflow: hidden; }
+.barra i { display: block; height: 100%; width: 0; background: var(--secondo); transition: width 0.15s; }
+
+/* ---------- Schermata 2: brani ---------- */
+.testa { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: start; }
+.riassunto { font-weight: 700; }
+.comandi { display: flex; flex-wrap: wrap; gap: 8px; }
+.comandi button { min-height: 42px; }
+details.regola { background: var(--surface); border: 2px solid var(--line); border-radius: 16px; padding: 0 14px; }
+details.regola summary { min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; cursor: pointer; list-style: none; }
+details.regola summary::-webkit-details-marker { display: none; }
+.regola-val { color: var(--muted); font-weight: 600; }
+.regola-ic { flex: none; display: grid; place-items: center; color: var(--muted); }
+.regola-ic svg { width: 22px; height: 22px; }
+.regola-tit { font-size: 1.05rem; font-weight: 800; margin: 6px 0 2px; }
+.regola-intro { margin: 0 0 10px; }
+details.regola .campi { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 4px 0 14px; }
+.sposta-riga { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; }
+.sposta-riga .oro { color: var(--muted); display: grid; place-items: center; }
+.sposta-riga .oro svg { width: 24px; height: 24px; fill: currentColor; }
+details.regola label { display: grid; gap: 4px; font-weight: 700; font-size: 0.92rem; }
+details.regola .nota { grid-column: 1 / -1; }
+
+ol.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.riga {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  align-items: center;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  padding: 6px 8px;
+}
+.riga.blocco { border-style: dashed; }
+.chk { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+.chk input { width: 26px; height: 26px; margin: 0; accent-color: var(--accento); }
+.chk input:disabled { cursor: not-allowed; }
+.corpo { min-width: 0; }
+.titolo { font-weight: 800; overflow-wrap: break-word; }
+/* Su schermi stretti il titolo resta leggibile senza andare su troppe righe */
+@media (max-width: 480px) { .titolo { font-size: 0.94rem; } .tempi, .origine { font-size: 0.8rem; } }
+.riga.blocco .titolo { color: var(--muted); }
+.tempi { color: var(--muted); font-weight: 600; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+.azioniriga { display: flex; gap: 2px; align-items: center; }
+.ic {
+  width: 44px; height: 44px; min-height: 44px; padding: 0;
+  display: grid; place-items: center;
+  border: 0; background: transparent; border-radius: 50%;
+  color: var(--ink);
+}
+.ic:not(.segnale):not(.attivo):hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.ic.attivo { background: var(--secondo); color: var(--su-secondo); }
+.ic.segnale { color: var(--blocco-fg); background: var(--blocco-bg); width: 40px; height: 40px; min-height: 40px; margin: 2px; }
+.ic.segnale.avvisa { color: var(--avviso-fg); background: var(--avviso-bg); }
+.ic.segnale svg { width: 24px; height: 24px; }
+.problemi {
+  grid-column: 1 / -1;
+  margin: 2px 4px 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border-left: 6px solid var(--blocco-bg);
+  background: color-mix(in srgb, var(--blocco-bg) 10%, var(--surface));
+  font-size: 0.92rem;
+}
+.problemi.avvisa { border-left-color: var(--avviso-bg); background: color-mix(in srgb, var(--avviso-bg) 12%, var(--surface)); }
+.problemi ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.problemi strong { font-weight: 800; }
+
+.piede {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  background: var(--bg);
+  border-top: 2px solid var(--line);
+  margin: 0 calc(-1 * max(14px, env(safe-area-inset-right))) calc(-1 * max(24px, env(safe-area-inset-bottom))) calc(-1 * max(14px, env(safe-area-inset-left)));
+  padding: 10px max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  display: grid;
+  gap: 8px;
+}
+.piede .conto { font-weight: 700; }
+.piede .bottoni { display: flex; flex-wrap: wrap; gap: 10px; }
+.piede .bottoni .grande { flex: 1 1 160px; }
+
+/* ---------- Schermata 3: fatto ---------- */
+.fatto { display: grid; gap: 14px; justify-items: start; }
+.fatto .segno { width: 72px; height: 72px; border-radius: 50%; background: var(--secondo); display: grid; place-items: center; box-shadow: 0 5px 0 var(--secondo-ombra); }
+.fatto .segno svg { width: 40px; height: 40px; fill: var(--su-secondo); }
+
+/* ---------- Modifica brano ---------- */
+dialog {
+  border: 0;
+  border-radius: 24px;
+  padding: 18px;
+  width: min(96vw, 520px);
+  max-height: 94vh;
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--ink);
+  border-top: 6px solid var(--accento);
+}
+dialog::backdrop { background: var(--velo); }
+dialog h2:focus { outline: none; }
+dialog label.campo { display: grid; gap: 4px; font-weight: 700; margin-bottom: 10px; }
+.riga-titolo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.riga-titolo select { width: auto; min-width: 86px; }
+.due { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.player { display: grid; gap: 10px; padding: 12px; margin: 2px 0 10px; border: 2px solid var(--line); border-radius: 18px; }
+.player .tempo { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; text-align: center; line-height: 1.1; }
+.player input[type="range"] { width: 100%; height: 36px; accent-color: var(--accento); margin: 0; }
+.player .estremi { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; margin-top: -6px; }
+.trasporto { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.trasporto button { padding: 6px 2px; font-size: 0.95rem; }
+.trasporto .gioca { background: var(--secondo); color: var(--su-secondo); border-color: var(--secondo); }
+.trasporto .gioca svg { width: 22px; height: 22px; fill: currentColor; margin: 0 auto; }
+.due-bottoni { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+dialog .bottoni { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
+
+.tempi .mod { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
+.mappa { position: relative; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--line) 22%, transparent); margin-top: 4px; overflow: hidden; }
+.banda { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--secondo); border-radius: 999px; }
+.mappa-tot { margin: 2px 0 10px; }
+.onda { position: relative; height: 54px; margin: 2px 0; touch-action: none; cursor: pointer; }
+.onda:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 12px; }
+.onda-cv { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--line) 14%, transparent); }
+.onda-testa { position: absolute; top: 6px; bottom: 0; left: 0; width: 2px; background: var(--accento); transform: translateX(-1px); pointer-events: none; }
+.onda-pallino { position: absolute; top: 0; left: 50%; width: 20px; height: 20px; border-radius: 999px; background: var(--accento); box-shadow: 0 1px 5px rgba(0, 0, 0, .45); transform: translateX(-50%); }
+#dUscita p, #dNuova p, #dRiparti p { margin: 4px 0 20px; line-height: 1.45; }
+#dRiparti .bottoni { grid-template-columns: 1fr; }
+.piede .errore:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---------- Ritaglia: elenco dei file scelti ---------- */
+.zone.una { grid-template-columns: 1fr; }
+/* Lavoro salvato: stessa forma della zona MP3 (qui va un file), ma più bassa e con l'icona grigia, perché è secondaria */
+.riga-lavoro { display: flex; gap: 8px; align-items: center; }
+.riga-lavoro > label { flex: 1; min-width: 0; }
+label.zona.piccola {
+  grid-template-columns: 24px minmax(0, 1fr);
+  justify-items: start; align-items: center; text-align: left;
+  column-gap: 12px; row-gap: 0;
+  padding: 12px 16px; min-height: 64px;
+  border-width: 2px; border-radius: 18px;
+}
+label.zona.piccola svg { width: 24px; height: 24px; fill: var(--muted); margin: 0; grid-row: span 2; }
+label.zona.piccola .tipo { font-size: 1rem; font-weight: 700; }
+label.zona.piccola.pieno svg { fill: var(--secondo); }
+label.zona.piccola.errato { border-style: solid; border-color: var(--danger); }
+label.zona.piccola.errato .stato { color: var(--danger); font-weight: 700; }
+#errCarica:empty { display: none; }
+ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.scelti li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 2px 4px 2px 12px;
+}
+.scelti .nf { font-weight: 700; overflow-wrap: anywhere; }
+.scelti .peso { color: var(--muted); font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+.origine { color: var(--muted); font-size: 0.82rem; overflow-wrap: anywhere; }
+#eOrigine { margin: -4px 0 10px; }
+</style>
+</head>
+<body>
+<header class="marchio">
+<a class="al-menu" href="../" aria-label="Tutti gli strumenti" title="Tutti gli strumenti">
+  <span class="logo" aria-hidden="true"></span>
+</a>
+</header>
+<div class="arcobaleno" aria-hidden="true"></div>
+
+<audio id="audio" preload="metadata"></audio>
+
+<!-- ====== Schermata 1: carica ====== -->
+<main id="sCarica" class="schermata">
+  <div>
+    <h1>Ritaglia i brani della prova</h1>
+    <p class="nota">Carica i file MP3 della prova, uno per brano. Il ritaglio avviene qui, sul tuo dispositivo: l’audio non viene inviato da nessuna parte.</p>
+  </div>
+
+  <div class="zone una">
+    <label class="zona" id="zAudio">
+      <input id="fAudio" type="file" accept="audio/mpeg,.mp3" multiple>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"></path></svg>
+      <span class="tipo">Brani della prova (MP3)</span>
+      <span class="stato" id="sAudio">Tocca per sceglierli, o trascinali qui. Puoi selezionarne più di uno insieme.</span>
+    </label>
+    <!-- Secondario: serve solo a chi riprende un lavoro salvato. Stessa forma della zona MP3, più piccola. -->
+    <div class="riga-lavoro">
+      <label class="zona piccola" id="zMd">
+        <input id="fMd" type="file" accept="text/*,.md,.markdown,.txt">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm6 1.5V9h4.5L13 4.5zM8 13h8v1.6H8V13zm0 3.5h8V18H8v-1.5z"></path></svg>
+        <span class="tipo">Lavoro salvato (.md)</span>
+        <span class="stato" id="sMd" aria-live="polite"></span>
+      </label>
+      <button id="togliMd" class="ic" type="button" aria-label="Togli il lavoro salvato" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></svg></button>
+    </div>
+  </div>
+
+  <p id="errCarica" class="errore" role="alert"></p>
+  <ol id="scelti" class="scelti" aria-label="File scelti"></ol>
+  <p id="notaLavoro" class="nota" hidden>Titoli, giudizi e tagli dei brani già preparati restano, anche se togli un file e poi lo rimetti.</p>
+  <div id="avanza" class="avanza" hidden="">
+    <p id="avanzaTesto" class="nota" role="status">Leggo i file…</p>
+    <div class="barra"><i id="avanzaBarra"></i></div>
+  </div>
+  <div><button id="btnCrea" class="grande" type="button" disabled="">Prepara i brani</button></div>
+</main>
+
+<!-- ====== Schermata 2: brani ====== -->
+<main id="sBrani" class="schermata" hidden="">
+  <div class="testa">
+    <div>
+      <h1>Brani della prova</h1>
+      <p id="riassunto" class="riassunto"></p>
+      <p id="notaFalliti" class="nota" hidden=""></p>
+      <p id="notaMancanti" class="nota" hidden=""></p>
+      <p id="notaGruppo" class="nota"></p>
+    </div>
+    <button id="btnIndietro" type="button">Cambia file</button>
+  </div>
+
+  <p class="nota">Ogni brano parte dal file intero. Tocca la matita per cambiare titolo e giudizio e per ritagliare inizio e fine: i tempi ritagliati restano sottolineati. Se un file contiene più canzoni, duplicalo con il tasto copia e ritaglia ogni copia.</p>
+
+  <div class="comandi">
+    <button id="btnTutti" type="button">Seleziona tutti</button>
+    <button id="btnNessuno" type="button">Deseleziona tutti</button>
+  </div>
+
+  <ol id="lista" class="lista"></ol>
+
+  <div class="piede">
+    <p id="conto" class="conto" role="status"></p>
+    <div id="occupato" hidden="">
+      <p id="occupatoTesto" class="nota"></p>
+      <div class="barra"><i id="occupatoBarra"></i></div>
+    </div>
+    <div class="bottoni">
+      <button id="btnZip" class="grande" type="button">Scarica i brani (ZIP)</button>
+      <button id="btnSalvaMd" class="grande secondo" type="button">Scarica le modifiche (.md)</button>
+    </div>
+    <p class="nota">«Scarica le modifiche» crea un file .md con titoli, giudizi e tagli di tutti i brani. Per riprendere il lavoro, nella prima schermata carica gli stessi MP3 e questo file nel riquadro «Lavoro salvato».</p>
+    <p id="errZip" class="errore" role="alert"></p>
+  </div>
+</main>
+
+<!-- ====== Schermata 3: fatto ====== -->
+<main id="sFatto" class="schermata" hidden="">
+  <div class="fatto">
+    <div class="segno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 16.6 4.9 12.3a1.3 1.3 0 0 1 1.8-1.8l2.5 2.5 7.9-7.9a1.3 1.3 0 0 1 1.8 1.8l-8.8 8.8a1.3 1.3 0 0 1-1.9 0z"></path></svg></div>
+    <h1 id="fattoTitolo">Brani pronti</h1>
+    <p id="fattoTesto"></p>
+    <div class="comandi">
+      <button id="btnTorna" class="pieno" type="button">Torna ai brani</button>
+      <button id="btnNuova" type="button">Nuova prova</button>
+    </div>
+  </div>
+</main>
+
+<!-- ====== Modifica brano ====== -->
+<dialog id="dlg" aria-labelledby="dTitolo">
+  <h2 id="dTitolo" tabindex="-1" autofocus="">Modifica brano</h2>
+  <p id="eOrigine" class="origine"></p>
+  <div class="riga-titolo">
+    <label class="campo">Titolo
+      <input id="eNome" type="text" autocomplete="off">
+    </label>
+    <label class="campo">Giudizio
+      <select id="eRating"></select>
+    </label>
+  </div>
+  <div class="due">
+    <label class="campo">Inizio
+      <input id="eIni" type="text" inputmode="decimal" placeholder="00:00:00" autocomplete="off">
+    </label>
+    <label class="campo">Fine
+      <input id="eFin" type="text" inputmode="decimal" autocomplete="off">
+    </label>
+  </div>
+
+  <div class="player" role="group" aria-label="Riascolta e scegli i punti di taglio">
+    <div id="pTempo" class="tempo">00:00:00.0</div>
+    <div id="pOnda" class="onda" role="slider" tabindex="0" aria-label="Posizione nell’audio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <canvas id="pOndaCv" class="onda-cv"></canvas>
+      <div id="pTesta" class="onda-testa"><span class="onda-pallino"></span></div>
+    </div>
+    <div class="trasporto">
+      <button id="pM5" type="button" aria-label="Indietro di 5 secondi">−5 s</button>
+      <button id="pM1" type="button" aria-label="Indietro di 1 secondo">−1 s</button>
+      <button id="pGioca" class="gioca" type="button" aria-label="Ascolta"></button>
+      <button id="pP1" type="button" aria-label="Avanti di 1 secondo">+1 s</button>
+      <button id="pP5" type="button" aria-label="Avanti di 5 secondi">+5 s</button>
+    </div>
+    <div class="due-bottoni">
+      <button id="bIni" type="button" class="pieno">Inizio qui</button>
+      <button id="bFin" type="button" class="pieno">Fine qui</button>
+      <button id="bAscIni" type="button">Ascolta l’inizio</button>
+      <button id="bAscFin" type="button">Ascolta la fine</button>
+    </div>
+  </div>
+  <p class="nota" style="margin:-2px 0 10px">Lascia vuoti inizio o fine per tenere l’inizio o la fine del file.</p>
+
+  <p id="eErr" class="errore" role="alert"></p>
+  <div class="bottoni">
+    <button id="eSalva" type="button" class="pieno">Salva</button>
+    <button id="eChiudi" type="button">Chiudi</button>
+  </div>
+</dialog>
+
+<!-- ====== Conferma uscita al menu ====== -->
+<dialog id="dUscita" aria-labelledby="dUscitaT">
+  <h2 id="dUscitaT" tabindex="-1" autofocus="">Tornare al menu?</h2>
+  <p>Il lavoro su questa prova (titoli, giudizi e tagli non ancora esportati) andrà perso.</p>
+  <div class="bottoni">
+    <button id="uEsci" type="button" class="pieno">Esci senza salvare</button>
+    <button id="uResta" type="button">Resta qui</button>
+  </div>
+</dialog>
+
+<!-- ====== Conferma nuova prova ====== -->
+<dialog id="dNuova" aria-labelledby="dNuovaT">
+  <h2 id="dNuovaT" tabindex="-1" autofocus="">Iniziare una nuova prova?</h2>
+  <p>Titoli, giudizi e tagli di questa prova si cancellano. Se ti servono ancora, torna ai brani e scarica le modifiche (.md).</p>
+  <div class="bottoni">
+    <button id="nCancella" type="button" class="pieno">Cancella e ricomincia</button>
+    <button id="nResta" type="button">Resta qui</button>
+  </div>
+</dialog>
+
+<dialog id="dRiparti" aria-labelledby="dRipartiT">
+  <h2 id="dRipartiT" tabindex="-1" autofocus="">Ripartire dal lavoro salvato?</h2>
+  <p>I brani torneranno come in «<span id="rNome"></span>»: le modifiche fatte qui si perdono.</p>
+  <div class="bottoni">
+    <button id="rSalva" type="button" class="pieno">Scarica le modifiche e riparti</button>
+    <button id="rRiparti" type="button">Riparti senza salvare</button>
+    <button id="rAnnulla" type="button">Annulla</button>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     Utilità (come in "Taglia la prova")
+     ============================================================ */
+  function $(id) { return document.getElementById(id); }
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // ore:minuti:secondi, con un decimale se serve
+  function fmt(sec, dec) {
+    if (sec == null || isNaN(sec)) return '—';
+    var t = Math.max(0, sec);
+    var whole, d = 0;
+    if (dec) { var dz = Math.round(t * 10); whole = Math.floor(dz / 10); d = dz % 10; }
+    else { whole = Math.floor(t); }
+    var out = p2(Math.floor(whole / 3600)) + ':' + p2(Math.floor((whole % 3600) / 60)) + ':' + p2(whole % 60);
+    return dec ? out + '.' + d : out;
+  }
+  function fld(sec) { return Math.abs(sec - Math.round(sec)) < 0.05 ? fmt(sec) : fmt(sec, true); }
+  // durata breve: 4:35 oppure 1:02:03
+  function fmtDur(sec) {
+    var s = Math.max(0, Math.round(sec));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    return h ? h + ':' + p2(m) + ':' + p2(r) : m + ':' + p2(r);
+  }
+  function parseTempo(txt) {
+    txt = (txt || '').trim().replace(',', '.');
+    if (!/^\d+(:\d{1,2}){0,2}(\.\d+)?$/.test(txt)) return null;
+    var parts = txt.split(':'), s = 0;
+    for (var i = 0; i < parts.length; i++) s = s * 60 + parseFloat(parts[i]);
+    return s;
+  }
+  function mb(bytes) { return (bytes / 1048576).toFixed(bytes < 10485760 ? 1 : 0) + ' MB'; }
+  function round1(x) { return Math.round(x * 10) / 10; }
+  // ---------- Giudizio: numero <-> faccina (tenere allineata con le pagine "Parziali" e "Taglia la prova") ----------
+  var FACCE = ['', '😖', '🙁', '🙂', '🤩']; // 1..4 (niente faccina neutra)
+  var SCARTO = '🚫'; // "da scartare"
+  function faccia(v) {
+    v = String(v == null ? '' : v).trim().toUpperCase();
+    if (v === 'X') return SCARTO;
+    var n = parseInt(v, 10);
+    return (n >= 1) ? FACCE[Math.min(n, 4)] : '';
+  }
+  // Confronto tra due tempi tollerante ai piccoli scarti di arrotondamento.
+  function diverso(a, b) { return Math.abs(a - b) > 0.1; }
+  function pulisciNome(t) {
+    return String(t || '')
+      .replace(/[\u0000-\u001f\u007f\/\\:*?"<>|]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .replace(/^[\s.]+|[\s.]+$/g, '')
+      .slice(0, 100)
+      .trim();
+  }
+
+  /* ============================================================
+     Stato
+     ============================================================ */
+  // files: i file scelti nella schermata 1, in ordine di nome.
+  // rows: un brano per file letto. cache: brani già letti, per chiave del file:
+  // se si torna a "Cambia file" e si aggiunge o toglie qualcosa, il lavoro sugli altri resta.
+  // md: il lavoro salvato (.md) letto, con le righe per nome del file; mdUsati: i file a cui è già stato applicato.
+  var S = { files: [], rows: [], cache: {}, date: null, falliti: [], mdFile: null, md: null, mdUsati: {}, mancanti: [], mdErrore: null, mdLettura: null };
+  var audio = $('audio');
+
+  function mostra(id) {
+    ['sCarica', 'sBrani', 'sFatto'].forEach(function (s) { $(s).hidden = (s !== id); });
+    window.scrollTo(0, 0);
+  }
+
+  /* ============================================================
+     Schermata 1: file
+     ============================================================ */
+  function chiave(f) { return f.name + '|' + f.size + '|' + f.lastModified; }
+  function isMp3(f) { return /\.mp3$/i.test(f.name) || f.type === 'audio/mpeg' || f.type === 'audio/mp3'; }
+  function isMd(f) { return /\.(md|markdown|txt)$/i.test(f.name) || /^text\//.test(f.type); }
+  function stem(nome) { return String(nome || '').replace(/\.[^.]+$/, ''); }
+  // Un brano ha lavoro da non perdere se ha titolo, giudizio o tagli.
+  function lavorato(r) { return !!(r.titolo || r.rating || r.edited); }
+  var collator = window.Intl ? new Intl.Collator('it', { numeric: true, sensitivity: 'base' }) : null;
+  function perNome(a, b) { return collator ? collator.compare(a.name, b.name) : (a.name < b.name ? -1 : a.name > b.name ? 1 : 0); }
+
+  function aggiungi(lista) {
+    var scartati = [];
+    Array.prototype.forEach.call(lista, function (f) {
+      if (!isMp3(f) && isMd(f)) { scegliMd(f); return; } // il lavoro salvato, da qualunque zona arrivi
+      if (!isMp3(f)) { scartati.push(f.name); return; }
+      var k = chiave(f);
+      if (S.files.some(function (g) { return chiave(g) === k; })) return; // già in elenco
+      S.files.push(f);
+    });
+    S.files.sort(perNome);
+    $('errCarica').textContent = !scartati.length ? ''
+      : scartati.length === 1 ? 'Il file «' + scartati[0] + '» non è un MP3: non l’ho aggiunto.'
+      : scartati.length + ' file non sono MP3 e non li ho aggiunti: ' + scartati.join(', ') + '.';
+    aggiornaZone();
+  }
+  // Il file ha già brani preparati con titolo, giudizio o tagli?
+  function fileLavorato(f) {
+    var k = chiave(f);
+    return Object.keys(S.cache).some(function (x) { return S.cache[x].fileKey === k && lavorato(S.cache[x]); });
+  }
+  function aggiornaZone() {
+    var n = S.files.length;
+    var tot = S.files.reduce(function (t, f) { return t + f.size; }, 0);
+    $('zAudio').classList.toggle('pieno', n > 0);
+    $('sAudio').innerHTML = n
+      ? '<span class="nomefile">' + n + (n === 1 ? ' file scelto' : ' file scelti') + '</span><br>' + mb(tot) + ' · tocca per aggiungerne altri'
+      : 'Tocca per sceglierli, o trascinali qui. Puoi selezionarne più di uno insieme.';
+    var ol = $('scelti');
+    ol.innerHTML = '';
+    S.files.forEach(function (f, i) {
+      var li = document.createElement('li');
+      var nf = document.createElement('span'); nf.className = 'nf'; nf.textContent = f.name;
+      var pe = document.createElement('span'); pe.className = 'peso'; pe.textContent = mb(f.size) + (fileLavorato(f) ? ' · modificato' : '');
+      var bt = document.createElement('button');
+      bt.type = 'button'; bt.className = 'ic'; bt.innerHTML = ICONE.togli;
+      bt.setAttribute('aria-label', 'Togli ' + f.name);
+      bt.addEventListener('click', function () { S.files.splice(i, 1); $('errCarica').textContent = ''; aggiornaZone(); });
+      li.appendChild(nf); li.appendChild(pe); li.appendChild(bt);
+      ol.appendChild(li);
+    });
+    // Il lavoro salvato mostra il suo stato dentro il proprio riquadro.
+    var m = S.md ? S.mdFile : null;
+    $('zMd').classList.toggle('pieno', !!m);
+    $('zMd').classList.toggle('errato', !!S.mdErrore);
+    $('togliMd').hidden = !m;
+    if (m) {
+      var nb = S.md.ordine.reduce(function (t, nome) { return t + S.md.perFile[nome].length; }, 0);
+      $('sMd').innerHTML = '<span class="nomefile">' + esc(m.name) + '</span><br>'
+        + nb + (nb === 1 ? ' brano salvato' : ' brani salvati') + ' · tocca per cambiarlo'
+        + (n ? '' : '<br>Ora carica qui sopra gli stessi MP3.');
+    } else if (S.mdErrore) {
+      $('sMd').textContent = 'Il file «' + S.mdErrore + '» non contiene la tabella dei brani. Scegli il file ritaglio-prova-(data).md creato con «Scarica le modifiche».';
+    } else {
+      $('sMd').textContent = 'Solo se riprendi un lavoro: tocca per scegliere il file creato con «Scarica le modifiche», o trascinalo qui.';
+    }
+    // Se ci sono già brani preparati, il tasto riporta a quel lavoro (e intanto applica file nuovi o il lavoro salvato).
+    var gia = S.rows.length > 0;
+    $('notaLavoro').hidden = !gia;
+    $('btnCrea').textContent = gia ? 'Torna ai brani' : 'Prepara i brani';
+    $('btnCrea').disabled = !n;
+  }
+  // Il lavoro salvato si legge appena scelto: se è il file sbagliato, il riquadro lo dice subito.
+  // Se i brani hanno già lavoro, prima di sovrascriverlo si chiede conferma (con la possibilità di salvarlo).
+  var mdInAttesa = null;
+  function scegliMd(f) {
+    S.mdLettura = f.text().then(parseLavoro, function () { return null; }).then(function (md) {
+      S.mdLettura = null;
+      if (md && S.rows.some(lavorato)) {
+        mdInAttesa = { f: f, md: md };
+        $('rNome').textContent = f.name;
+        $('dRiparti').showModal();
+        return;
+      }
+      usaMd(f, md);
+    });
+  }
+  function usaMd(f, md) {
+    S.mdUsati = {};
+    S.mdFile = md ? f : null; S.md = md; S.mdErrore = md ? null : f.name;
+    aggiornaZone();
+  }
+  function chiudiRiparti(applica) {
+    var a = mdInAttesa; mdInAttesa = null;
+    $('dRiparti').close();
+    if (a && applica) usaMd(a.f, a.md);
+  }
+  $('rSalva').addEventListener('click', function () { scaricaMd(); chiudiRiparti(true); });
+  $('rRiparti').addEventListener('click', function () { chiudiRiparti(true); });
+  $('rAnnulla').addEventListener('click', function () { chiudiRiparti(false); });
+  $('dRiparti').addEventListener('cancel', function (e) { e.preventDefault(); chiudiRiparti(false); });
+  $('togliMd').addEventListener('click', function () {
+    S.mdFile = null; S.md = null; S.mdUsati = {}; S.mdErrore = null;
+    aggiornaZone();
+    $('fMd').focus();
+  });
+  ['fAudio', 'fMd'].forEach(function (id) {
+    $(id).addEventListener('change', function (e) {
+      aggiungi(e.target.files);
+      e.target.value = '';
+    });
+  });
+  ['zAudio', 'zMd'].forEach(function (id) {
+    var z = $(id);
+    z.addEventListener('dragover', function (e) { e.preventDefault(); z.classList.add('sopra'); });
+    z.addEventListener('dragleave', function () { z.classList.remove('sopra'); });
+    z.addEventListener('drop', function (e) {
+      e.preventDefault(); z.classList.remove('sopra');
+      if (e.dataTransfer) aggiungi(e.dataTransfer.files);
+    });
+  });
+
+  /* ============================================================
+     Lavoro salvato (.md): una riga per brano, più righe per lo stesso file = copie
+     ============================================================ */
+  function normRating(v) {
+    v = String(v == null ? '' : v).trim().toUpperCase();
+    if (v === 'X') return 'X';
+    var n = parseInt(v, 10);
+    return n >= 1 ? String(Math.min(n, 4)) : '';
+  }
+  function parseLavoro(text) {
+    var perFile = {}, ordine = [], cols = null;
+    text.split(/\r?\n/).forEach(function (raw) {
+      var ln = raw.trim();
+      if (ln.charAt(0) !== '|') return;
+      var cells = ln.replace(/^\|/, '').replace(/\|\s*$/, '').split('|').map(function (c) { return c.trim(); });
+      if (cells.every(function (c) { return /^:?-{2,}:?$/.test(c); })) return;
+      var low = cells.map(function (c) { return c.toLowerCase(); });
+      if (low.indexOf('file') >= 0 && low.indexOf('inizio') >= 0) {
+        cols = { file: low.indexOf('file'), tit: low.indexOf('titolo'), ini: low.indexOf('inizio'), fin: low.indexOf('fine'), giu: low.indexOf('giudizio') };
+        return;
+      }
+      if (!cols || !cells[cols.file]) return;
+      var nome = cells[cols.file];
+      var finTxt = cols.fin >= 0 ? cells[cols.fin] || '' : '';
+      var riga = {
+        titolo: cols.tit >= 0 ? cells[cols.tit] || '' : '',
+        rating: cols.giu >= 0 ? normRating(cells[cols.giu]) : '',
+        start: parseTempo(cells[cols.ini]) || 0,
+        end: finTxt === '' ? null : parseTempo(finTxt)
+      };
+      if (!perFile[nome]) { perFile[nome] = []; ordine.push(nome); }
+      perFile[nome].push(riga);
+    });
+    return ordine.length ? { perFile: perFile, ordine: ordine } : null;
+  }
+  function cercaNelLavoro(nome) {
+    if (!S.md) return null;
+    if (S.md.perFile[nome]) return nome;
+    var low = nome.toLowerCase();
+    for (var i = 0; i < S.md.ordine.length; i++) if (S.md.ordine[i].toLowerCase() === low) return S.md.ordine[i];
+    return null;
+  }
+  // Applica il lavoro salvato a un file letto: la prima riga va sul brano del file, le altre diventano copie.
+  function applicaLavoro(orig) {
+    var nome = cercaNelLavoro(orig.file.name);
+    if (!nome || S.mdUsati[nome]) return;
+    S.mdUsati[nome] = true;
+    Object.keys(S.cache).forEach(function (x) { if (S.cache[x].copia && S.cache[x].fileKey === orig.fileKey) delete S.cache[x]; });
+    var dur = orig.info.dur;
+    S.md.perFile[nome].forEach(function (m, i) {
+      var r = i === 0 ? orig : nuovaCopia(orig);
+      r.titolo = m.titolo; r.rating = m.rating;
+      r.start = Math.max(0, Math.min(dur, m.start));
+      r.end = m.end == null ? dur : Math.max(0, Math.min(dur, m.end));
+      r.edited = diverso(r.start, 0) || diverso(r.end, dur);
+      r.nuova = false;
+      if (i > 0) S.cache[r.key] = r;
+    });
+  }
+  window.addEventListener('dragover', function (e) { e.preventDefault(); });
+  window.addEventListener('drop', function (e) { e.preventDefault(); });
+
+  /* ============================================================
+     Lettura dei frame MP3 (nessuna decodifica) — come in "Taglia la prova"
+     ============================================================ */
+  var BR_V1 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
+  var BR_V2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
+  var SR = { 3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000] };
+
+  function header(b, i) {
+    if (b[i] !== 0xFF || (b[i + 1] & 0xE0) !== 0xE0) return null;
+    var ver = (b[i + 1] >> 3) & 3, layer = (b[i + 1] >> 1) & 3;
+    if (ver === 1 || layer !== 1) return null;            // solo Layer III
+    var bi = (b[i + 2] >> 4) & 15, si = (b[i + 2] >> 2) & 3, pad = (b[i + 2] >> 1) & 1;
+    if (bi === 0 || bi === 15 || si === 3) return null;
+    var br = (ver === 3 ? BR_V1 : BR_V2)[bi] * 1000, sr = SR[ver][si];
+    var len = ver === 3 ? Math.floor(144 * br / sr) + pad : Math.floor(72 * br / sr) + pad;
+    return { len: len, sr: sr, spf: ver === 3 ? 1152 : 576, ver: ver };
+  }
+
+  function scanMp3(file, onProgress) {
+    var size = file.size, CH = 8 * 1048576;
+    var buf = null, bufStart = 0, offs = [], sr = 0, spf = 0, ver = -1;
+    var pos = 0;
+
+    function load(p) {
+      return file.slice(p, Math.min(size, p + CH)).arrayBuffer().then(function (ab) {
+        buf = new Uint8Array(ab); bufStart = p;
+      });
+    }
+    function step() {
+      if (!buf || pos < bufStart || (pos + 4096 > bufStart + buf.length && bufStart + buf.length < size)) {
+        return load(pos).then(step);
+      }
+      var limit = bufStart + buf.length - 4096;
+      if (bufStart + buf.length >= size) limit = size;
+      while (pos < limit) {
+        var i = pos - bufStart;
+        var h = header(buf, i);
+        var ok = false;
+        if (h && (pos + h.len <= size)) {
+          if (pos + h.len + 4 <= bufStart + buf.length) {
+            var h2 = header(buf, i + h.len);
+            ok = (!!h2 && h2.sr === h.sr && h2.ver === h.ver) ||
+                 (buf[i + h.len] === 0x54 && buf[i + h.len + 1] === 0x41 && buf[i + h.len + 2] === 0x47) ||
+                 (pos + h.len + 4 > size);
+          } else {
+            ok = (pos + h.len >= size - 4) || (pos + h.len + 4 > size);
+          }
+          if (ok && sr && (h.sr !== sr || h.ver !== ver)) ok = false;
+        }
+        if (ok) {
+          if (!sr) { sr = h.sr; spf = h.spf; ver = h.ver; }
+          offs.push(pos);
+          pos += h.len;
+        } else {
+          pos += 1;
+        }
+      }
+      if (onProgress) onProgress(Math.min(1, pos / size));
+      if (pos >= size - 4) return Promise.resolve();
+      return new Promise(function (r) { setTimeout(r, 0); }).then(step);
+    }
+
+    return file.slice(0, 10).arrayBuffer().then(function (ab) {
+      var h = new Uint8Array(ab);
+      if (h[0] === 0x49 && h[1] === 0x44 && h[2] === 0x33) {
+        var sz = ((h[6] & 0x7f) << 21) | ((h[7] & 0x7f) << 14) | ((h[8] & 0x7f) << 7) | (h[9] & 0x7f);
+        pos = 10 + sz + ((h[5] & 0x10) ? 10 : 0);
+      }
+      return step();
+    }).then(function () {
+      if (!offs.length) throw new Error('nessun frame');
+      // Il primo frame di molti MP3 è un'intestazione muta (Xing/Info/VBRI) con la durata del file intero:
+      // la tolgo, altrimenti i brani ritagliati dall'inizio mostrerebbero nei lettori la durata del file originale.
+      return file.slice(offs[0], Math.min(size, offs[0] + 200)).arrayBuffer().then(function (ab) {
+        var s = String.fromCharCode.apply(null, new Uint8Array(ab));
+        if (offs.length > 1 && /Xing|Info|VBRI/.test(s)) offs.shift();
+      });
+    }).then(function () {
+      var last = offs[offs.length - 1];
+      return file.slice(last, Math.min(size, last + 4)).arrayBuffer().then(function (ab) {
+        var h = header(new Uint8Array(ab), 0);
+        offs.push(last + (h ? h.len : 0));
+        return { offs: offs, sr: sr, spf: spf, frames: offs.length - 1, dur: (offs.length - 1) * spf / sr, size: size };
+      });
+    });
+  }
+
+  /* ---------- Prepara i brani ---------- */
+  function dataDa(ms) { var d = new Date(ms); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+
+  $('btnCrea').addEventListener('click', function () {
+    var files = S.files.slice();
+    if (!files.length) return;
+    $('btnCrea').disabled = true;
+    $('errCarica').textContent = '';
+    $('avanza').hidden = false;
+    $('avanzaBarra').style.width = '0';
+    var rows = [], falliti = [], i = 0;
+    // Un file già letto torna in lista con le sue copie, nell'ordine in cui erano.
+    function conCopie(r) {
+      rows.push(r);
+      Object.keys(S.cache)
+        .map(function (x) { return S.cache[x]; })
+        .filter(function (c) { return c.copia && c.fileKey === r.fileKey; })
+        .sort(function (a, b) { return S.rows.indexOf(a) - S.rows.indexOf(b); })
+        .forEach(function (c) { rows.push(c); });
+    }
+
+    function prossimo() {
+      if (i >= files.length) return Promise.resolve();
+      var f = files[i], k = chiave(f), gia = S.cache[k];
+      if (gia) { applicaLavoro(gia); conCopie(gia); i++; return prossimo(); }
+      $('avanzaTesto').textContent = 'Leggo il file ' + (i + 1) + ' di ' + files.length + '…';
+      return scanMp3(f, function (p) {
+        $('avanzaBarra').style.width = Math.round((i + p) / files.length * 100) + '%';
+      }).then(function (info) {
+        var r = {
+          key: k, fileKey: k, copia: false, file: f, info: info, url: null,
+          titolo: '', rating: '',
+          start: 0, end: info.dur, edited: false,
+          sel: true, wasBlocked: false, open: false
+        };
+        S.cache[k] = r;
+        applicaLavoro(r);
+        conCopie(r);
+      }, function () { falliti.push(f.name); }).then(function () { i++; return prossimo(); });
+    }
+
+    // Il lavoro salvato è già letto quando viene scelto: qui si aspetta solo se la lettura è ancora in corso.
+    (S.mdLettura || Promise.resolve()).then(prossimo).then(function () {
+      $('avanza').hidden = true;
+      if (!rows.length) {
+        $('errCarica').textContent = 'Non riesco a leggere nessuno di questi file. Controlla che siano MP3.';
+        aggiornaZone();
+        return;
+      }
+      S.rows = rows;
+      S.falliti = falliti;
+      // Brani del lavoro salvato i cui file non sono stati caricati: si applicano quando arrivano.
+      S.mancanti = S.md ? S.md.ordine.filter(function (nome) { return !S.mdUsati[nome]; }) : [];
+      // Data della prova: il giorno del file più vecchio (di solito è quello in cui il registratore l'ha creato).
+      var piuVecchio = Math.min.apply(null, rows.map(function (r) { return r.file.lastModified || Date.now(); }));
+      S.date = dataDa(piuVecchio);
+      analizza();
+      disegna();
+      mostra('sBrani');
+      aggiornaZone();
+    }).catch(function () {
+      $('avanza').hidden = true;
+      $('errCarica').textContent = 'Qualcosa non ha funzionato nel preparare i brani. Riprova.';
+      aggiornaZone();
+    });
+  });
+  $('btnIndietro').addEventListener('click', function () { audio.pause(); mostra('sCarica'); });
+
+  // Uscire al menu abbandona il lavoro in corso (audio e tagli vivono solo in memoria): chiedi conferma con un dialog.
+  (function () {
+    var m = document.querySelector('.al-menu');
+    if (!m) return;
+    m.addEventListener('click', function (e) {
+      if (!S.files.length) return;            // niente di caricato: esci subito
+      e.preventDefault();
+      $('dUscita').showModal();
+    });
+    $('uResta').addEventListener('click', function () { $('dUscita').close(); });
+    $('uEsci').addEventListener('click', function () { window.location.href = m.getAttribute('href') || '../'; });
+  })();
+
+  /* ============================================================
+     Analisi dei brani: tagli, problemi, nomi dei file
+     ============================================================ */
+  function analizza() {
+    S.rows.forEach(function (r, idx) {
+      r.id = idx + 1;
+      var inf = r.info, dur = inf.dur;
+      var a = { problems: [], blocked: false };
+      var s = Math.max(0, Math.min(dur, r.start)), e = Math.max(0, Math.min(dur, r.end));
+      if (e <= s) { a.problems.push({ lvl: 'block', txt: 'La fine viene prima dell’inizio. Tocca la matita e correggila.' }); a.blocked = true; }
+      if (!a.blocked) {
+        if (r.edited && e - s < 30) a.problems.push({ lvl: 'warn', txt: 'Il brano ritagliato dura solo ' + fmtDur(e - s) + ': controlla inizio e fine.' });
+        // Il taglio è esatto: niente cuscinetto, valgono l'inizio e la fine scritti.
+        a.cutS = s; a.cutE = e;
+        var f0 = Math.max(0, Math.min(inf.frames - 1, Math.floor(s * inf.sr / inf.spf)));
+        var f1 = Math.max(f0 + 1, Math.min(inf.frames, Math.ceil(e * inf.sr / inf.spf)));
+        a.f0 = f0; a.f1 = f1;
+        a.bytes = inf.offs[f1] - inf.offs[f0];
+        a.len = e - s;
+      }
+      // Per l'archivio il nome del file parte sempre da quello originale; il titolo va in coda.
+      // Così copie dello stesso file restano riconoscibili e si distinguono per titolo.
+      var orig = pulisciNome(stem(r.file.name)), tit = pulisciNome(r.titolo);
+      a.titolo = tit;
+      a.etichetta = tit || orig;                    // ciò che si legge in lista
+      a.base = tit ? (orig ? orig + ' - ' + tit : tit) : orig;
+      a.noName = !a.base;
+      if (a.noName) a.base = 'Brano ' + p2(idx + 1);
+      if (!a.etichetta) a.etichetta = a.base;
+      r.a = a;
+      if (a.blocked) { r.sel = false; r.wasBlocked = true; }
+      else if (r.wasBlocked) { r.sel = true; r.wasBlocked = false; }
+    });
+
+    // titoli doppi (tra i brani che si possono tagliare): numero in fondo al titolo
+    var gruppi = {};
+    S.rows.forEach(function (r, idx) {
+      if (r.a.blocked) return;
+      var k = r.a.base.toLowerCase();
+      (gruppi[k] = gruppi[k] || []).push(idx);
+    });
+    var usati = {};
+    S.rows.forEach(function (r, idx) {
+      var a = r.a, k = a.base.toLowerCase();
+      a.file = a.base;
+      if (!a.blocked && gruppi[k].length > 1) {
+        var altri = gruppi[k].filter(function (j) { return j !== idx; }).map(function (j) { return j + 1; });
+        a.file = a.base + ' - ' + p2(idx + 1);
+        a.problems.push({ lvl: 'warn', txt: 'Questo brano avrebbe lo stesso nome di file del brano ' + altri.join(', ') + ': in fondo aggiungo « - ' + p2(idx + 1) + '». Per distinguerli, tocca la matita e dagli un titolo.' });
+      }
+      if (a.noName && !a.blocked) a.problems.push({ lvl: 'warn', txt: 'Il brano non ha nome: il file si chiamerà «' + esc(a.file) + '». Tocca la matita per dargli un titolo.' });
+      while (usati[a.file.toLowerCase()]) a.file += ' bis';
+      usati[a.file.toLowerCase()] = 1;
+      // Il giudizio va nel nome del file, non nel titolo ID3.
+      a.fileZip = a.file + (r.rating ? ' [' + r.rating + ']' : '');
+      // Copia con il titolo ancora preso dall'originale: va da controllare finché non lo cambi (ma si può anche tenere così).
+      if (r.copia && / \[copia\]$/.test(String(r.titolo || '').trim()) && !a.blocked) a.problems.push({ lvl: 'warn', txt: 'Questa copia ha ancora il titolo dell’originale: il file si chiamerà «' + esc(a.fileZip) + '.mp3». Tocca la matita per cambiarlo.' });
+    });
+  }
+
+  /* ============================================================
+     Schermata 2: lista
+     ============================================================ */
+  var ICONE = {
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+    pausa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5h3.5v15H7zM13.5 4.5H17v15h-3.5z"/></svg>',
+    matita: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.8 9.95l-3.75-3.75L3 17.25zM20.7 7.05a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>',
+    blocco: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 5h2.4l-.4 7h-1.6l-.4-7zm1.2 11.2a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8z"/></svg>',
+    avviso: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6a1.5 1.5 0 0 1 1.3.75l9 15.6A1.5 1.5 0 0 1 21 21.2H3a1.5 1.5 0 0 1-1.3-2.25l9-15.6A1.5 1.5 0 0 1 12 2.6zm-1 6.4.4 6h1.2l.4-6H11zm1 8.9a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z"/></svg>',
+    copia: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H6a2 2 0 0 0-2 2v12h2V3h10V1zm3 4H10a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H10V7h9v14z"/></svg>',
+    togli: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></svg>'
+  };
+
+  function disegna() {
+    var lista = $('lista');
+    lista.innerHTML = '';
+    var tot = S.rows.length, daCorreggere = 0, daControllare = 0, durTot = 0;
+    S.rows.forEach(function (r, idx) {
+      var a = r.a;
+      if (a.blocked) daCorreggere++;
+      else if (a.problems.length) daControllare++;
+      if (!a.blocked && r.sel) durTot += a.len;
+      var li = document.createElement('li');
+      li.className = 'riga' + (a.blocked ? ' blocco' : '');
+
+      var chk = document.createElement('label');
+      chk.className = 'chk';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = r.sel; cb.disabled = a.blocked;
+      cb.setAttribute('aria-label', 'Includi ' + a.etichetta);
+      cb.addEventListener('change', function () { r.sel = cb.checked; aggiornaConto(); });
+      chk.appendChild(cb);
+
+      var corpo = document.createElement('div');
+      corpo.className = 'corpo';
+      var t = document.createElement('div');
+      t.className = 'titolo';
+      // In lista si legge il titolo; senza titolo, il nome del file originale.
+      t.textContent = p2(idx + 1) + '. ' + a.etichetta + (faccia(r.rating) ? '  ' + faccia(r.rating) : '');
+      var d = document.createElement('div');
+      d.className = 'tempi';
+      if (a.blocked) {
+        d.textContent = 'Non si può tagliare · ' + fmt(r.start) + ' → ' + fmt(r.end);
+      } else {
+        // Sottolineato = ritagliato rispetto al file intero.
+        var sp = document.createElement('span');
+        if (r.edited) sp.className = 'mod';
+        sp.textContent = fmt(a.cutS) + ' → ' + fmt(a.cutE);
+        d.appendChild(sp);
+        d.appendChild(document.createTextNode(' · dura ' + fmtDur(a.len) + ' · ' + mb(a.bytes)));
+      }
+      corpo.appendChild(t); corpo.appendChild(d);
+      // Il nome del file che finirà nello ZIP, solo se dice qualcosa in più del titolo in lista.
+      if (a.titolo || a.file !== a.etichetta) {
+        var o = document.createElement('div');
+        o.className = 'origine';
+        o.textContent = 'File: ' + a.fileZip + '.mp3';
+        corpo.appendChild(o);
+      }
+
+      var az = document.createElement('div');
+      az.className = 'azioniriga';
+      if (a.problems.length) {
+        var bl = document.createElement('button');
+        bl.type = 'button';
+        bl.className = 'ic segnale' + (a.blocked ? '' : ' avvisa');
+        bl.innerHTML = a.blocked ? ICONE.blocco : ICONE.avviso;
+        bl.setAttribute('aria-label', (a.blocked ? 'Problema: il brano non si può tagliare' : 'Avviso') + ' (' + a.problems.length + ')');
+        bl.setAttribute('aria-expanded', r.open ? 'true' : 'false');
+        bl.dataset.riga = idx; bl.dataset.tipo = 'avviso';
+        bl.addEventListener('click', function () { r.open = !r.open; disegna(); fuocoSu(r, 'avviso'); });
+        az.appendChild(bl);
+      }
+      var bp = document.createElement('button');
+      bp.type = 'button'; bp.className = 'ic play'; bp.dataset.id = r.id;
+      bp.dataset.nome = a.etichetta;
+      bp.innerHTML = ICONE.play; bp.disabled = a.blocked;
+      bp.setAttribute('aria-label', 'Ascolta ' + a.etichetta);
+      bp.addEventListener('click', function () { anteprima(r); });
+      az.appendChild(bp);
+      var be = document.createElement('button');
+      be.type = 'button'; be.className = 'ic';
+      be.dataset.riga = idx; be.dataset.tipo = 'matita';
+      be.innerHTML = ICONE.matita;
+      be.setAttribute('aria-label', 'Modifica ' + a.etichetta);
+      be.addEventListener('click', function () { apriModifica(r); });
+      az.appendChild(be);
+      var bc = document.createElement('button');
+      bc.type = 'button'; bc.className = 'ic';
+      bc.innerHTML = ICONE.copia;
+      bc.title = 'Duplica';
+      bc.setAttribute('aria-label', 'Duplica ' + a.etichetta);
+      bc.addEventListener('click', function () { duplica(r); });
+      az.appendChild(bc);
+
+      li.appendChild(chk); li.appendChild(corpo); li.appendChild(az);
+
+      if (a.problems.length && r.open) {
+        var pr = document.createElement('div');
+        pr.className = 'problemi' + (a.blocked ? '' : ' avvisa');
+        pr.innerHTML = '<ul>' + a.problems.map(function (p) { return '<li>' + p.txt + '</li>'; }).join('') + '</ul>';
+        li.appendChild(pr);
+      }
+      lista.appendChild(li);
+    });
+
+    $('riassunto').textContent = riassunto(tot, daCorreggere, daControllare);
+    scriviGruppo();
+    var nf = $('notaFalliti');
+    nf.hidden = !S.falliti.length;
+    nf.textContent = S.falliti.length ? 'Non sono riuscito a leggere ' + (S.falliti.length === 1 ? 'il file ' : 'i file ') + S.falliti.join(', ') + ': non è un MP3 valido e non compare nell’elenco.' : '';
+    var nm = $('notaMancanti');
+    nm.hidden = !S.mancanti.length;
+    nm.textContent = S.mancanti.length
+      ? 'Nel lavoro salvato ci sono brani anche ' + (S.mancanti.length === 1 ? 'del file ' : 'dei file ') + S.mancanti.join(', ') + ', che non hai caricato. Per ritrovarli, tocca «Cambia file» e ' + (S.mancanti.length === 1 ? 'aggiungilo.' : 'aggiungili.')
+      : '';
+    aggiornaConto();
+    aggiornaPlay();
+  }
+  // Riga in alto, come in "Taglia la prova": quanti brani, cosa c'è da sistemare, quanti file.
+  function riassunto(tot, daCorreggere, daControllare) {
+    var stato = [tot + (tot === 1 ? ' brano' : ' brani')];
+    if (daCorreggere) stato.push(daCorreggere + ' da correggere');
+    if (daControllare) stato.push(daControllare + ' da controllare');
+    if (!daCorreggere && !daControllare) stato.push('tutto a posto');
+    // Quanti file sono stati letti: i brani possono essere di più, per le copie.
+    var nFile = S.rows.filter(function (r) { return !r.copia; }).length;
+    stato.push(nFile + (nFile === 1 ? ' file caricato' : ' file caricati'));
+    return stato.join(' · ');
+  }
+  function scriviGruppo() {
+    $('notaGruppo').textContent = 'Artista nei brani: ' + gruppo().nome + '. Se non è giusto, cambialo in alto a destra.';
+  }
+  // Cambio di gruppo dalla barra mentre si lavora: i file restano caricati, cambiano solo artista e nome dello ZIP.
+  document.addEventListener('cambiogruppo', function () {
+    if (!$('sBrani').hidden) scriviGruppo();
+  });
+  // Dopo che la lista è stata ridisegnata, rimette il focus sul tasto dello stesso brano.
+  function fuocoSu(r, tipo) {
+    var idx = S.rows.indexOf(r);
+    if (idx < 0) return;
+    var b = $('lista').querySelector('[data-riga="' + idx + '"][data-tipo="' + tipo + '"]')
+      || $('lista').querySelector('[data-riga="' + idx + '"][data-tipo="matita"]');
+    if (b) b.focus();
+  }
+
+  function selezionati() { return S.rows.filter(function (r) { return r.sel && !r.a.blocked; }); }
+  function aggiornaConto() {
+    var sel = selezionati();
+    var bytes = sel.reduce(function (t, r) { return t + r.a.bytes; }, 0);
+    var dur = sel.reduce(function (t, r) { return t + r.a.len; }, 0);
+    $('conto').textContent = sel.length
+      ? sel.length + (sel.length === 1 ? ' brano selezionato' : ' brani selezionati') + ' · ' + fmtDur(dur) + ' · circa ' + mb(bytes)
+      : 'Nessun brano selezionato';
+    var occ = !$('occupato').hidden;
+    $('btnZip').disabled = occ || !sel.length;
+    $('btnSalvaMd').disabled = occ || !S.rows.length;
+  }
+  $('btnTutti').addEventListener('click', function () { S.rows.forEach(function (r) { if (!r.a.blocked) r.sel = true; }); disegna(); });
+  $('btnNessuno').addEventListener('click', function () { S.rows.forEach(function (r) { r.sel = false; }); disegna(); });
+
+  /* ============================================================
+     Ascolto: un solo lettore, che carica il file del brano scelto
+     ============================================================ */
+  var corrente = null;                       // brano il cui file è nel lettore
+  function caricaFile(r) {
+    if (corrente === r) return Promise.resolve();
+    audio.pause(); stopAt = null;
+    if (!r.url) r.url = URL.createObjectURL(r.file);
+    corrente = r;
+    return new Promise(function (ok) {
+      function pronto() {
+        audio.removeEventListener('loadedmetadata', pronto);
+        audio.removeEventListener('error', pronto);
+        ok();
+      }
+      audio.addEventListener('loadedmetadata', pronto);
+      audio.addEventListener('error', pronto);
+      audio.src = r.url;
+      audio.load();
+    });
+  }
+  var stopAt = null, anteprimaId = null;
+  function suona(da, a, id) {
+    stopAt = a; anteprimaId = id || null;
+    try { audio.currentTime = da; } catch (e) {}
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+  function anteprima(r) {
+    if (anteprimaId === r.id && corrente === r && !audio.paused) { audio.pause(); return; }
+    caricaFile(r).then(function () {
+      if (corrente !== r) return;            // nel frattempo è stato scelto un altro brano
+      suona(r.a.cutS, r.a.cutE, r.id);
+    });
+  }
+  function aggiornaPlay() {
+    var in_corso = !audio.paused;
+    Array.prototype.forEach.call(document.querySelectorAll('.ic.play'), function (b) {
+      var on = in_corso && String(anteprimaId) === b.dataset.id;
+      b.classList.toggle('attivo', on);
+      b.innerHTML = on ? ICONE.pausa : ICONE.play;
+      b.setAttribute('aria-label', (on ? 'Pausa ' : 'Ascolta ') + (b.dataset.nome || ''));
+    });
+    $('pGioca').innerHTML = in_corso ? ICONE.pausa : ICONE.play;
+    $('pGioca').setAttribute('aria-label', in_corso ? 'Pausa' : 'Ascolta');
+  }
+  audio.addEventListener('timeupdate', function () {
+    if (stopAt != null && audio.currentTime >= stopAt) { audio.pause(); stopAt = null; }
+    aggiornaLettore();
+  });
+  ['play', 'pause', 'ended'].forEach(function (ev) { audio.addEventListener(ev, aggiornaPlay); });
+
+  /* ============================================================
+     Modifica: stesso editor di "Taglia la prova", su un file per brano
+     ============================================================ */
+  var edit = { row: null, lo: 0, hi: 100, trascina: false, seg: null };
+  function campo(id) { var t = $(id).value.trim(); return t === '' ? null : parseTempo(t); }
+
+  // Parte del file che finirà nel brano, dai campi del dialogo (vuoto = inizio o fine del file).
+  function segDialogo() {
+    var r = edit.row; if (!r) return null;
+    var dur = r.info.dur;
+    var fi = $('eIni').value.trim() === '' ? 0 : campo('eIni');
+    var ff = $('eFin').value.trim() === '' ? dur : campo('eFin');
+    if (fi == null) fi = 0;
+    if (ff == null) ff = dur;
+    return { s: Math.max(0, Math.min(dur, fi)), e: Math.max(0, Math.min(dur, ff)) };
+  }
+
+  function impostaFinestra() {
+    var r = edit.row;
+    // La finestra è il file intero: si vede subito cosa resta dentro (azzurro) e cosa si taglia (grigio).
+    edit.lo = 0; edit.hi = r.info.dur; edit.seg = segDialogo();
+    caricaOnda(edit.lo, edit.hi);
+    aggiornaLettore();
+  }
+  function aggiornaLettore() {
+    var t = audio.currentTime || 0;
+    $('pTempo').textContent = fmt(t, true);
+    if (!edit.trascina) posizionaTesta(t);
+  }
+  function apriModifica(r) {
+    audio.pause(); stopAt = null; anteprimaId = null;
+    edit.row = r;
+    // Una copia nuova sta subito sotto l'originale: il titolo del dialogo dice il numero dell'originale.
+    $('dTitolo').textContent = r.nuova ? 'Copia del brano ' + p2(S.rows.indexOf(r)) : 'Modifica il brano ' + p2(S.rows.indexOf(r) + 1);
+    $('eChiudi').textContent = r.nuova ? 'Annulla' : 'Chiudi';   // per una copia nuova chiudere vuol dire rinunciarci
+    $('eOrigine').textContent = 'File: ' + r.file.name + ' · dura ' + fmtDur(r.info.dur);
+    $('eNome').value = r.titolo || '';
+    $('eNome').placeholder = 'Per esempio Bella ciao';
+    if (!$('eRating').options.length) {
+      var selR = $('eRating');
+      var vuoto = document.createElement('option'); vuoto.value = ''; vuoto.textContent = '—'; selR.appendChild(vuoto);
+      var ox = document.createElement('option'); ox.value = 'X'; ox.textContent = SCARTO; selR.appendChild(ox);
+      for (var n = 1; n <= 4; n++) { var o = document.createElement('option'); o.value = String(n); o.textContent = FACCE[n]; selR.appendChild(o); }
+    }
+    $('eRating').value = r.rating || '';
+    $('eIni').value = fld(r.start);
+    $('eFin').value = fld(r.end);
+    $('eFin').placeholder = fld(r.info.dur);
+    $('eErr').textContent = '';
+    $('dlg').showModal();
+    impostaFinestra();
+    caricaFile(r).then(function () {
+      if (corrente !== r || edit.row !== r) return;
+      try { audio.currentTime = r.a && !r.a.blocked ? r.a.cutS : 0; } catch (e) {}
+      aggiornaLettore(); aggiornaPlay();
+    });
+  }
+  $('eIni').addEventListener('change', impostaFinestra);
+  $('eFin').addEventListener('change', impostaFinestra);
+
+  // ---------- Forma d'onda + cursore ----------
+  var onda = $('pOnda'), ondaCv = $('pOndaCv');
+  var AC = null, ondaKey = '', ondaPicchi = null;
+  var MAX_ONDA = 20 * 60;                    // oltre i 20 minuti non decodifico (troppa memoria): resta la linea piatta
+  function ctx() {
+    if (!AC) { var C = window.AudioContext || window.webkitAudioContext; AC = C ? new C() : null; }
+    return AC;
+  }
+  function caricaOnda(lo, hi) {
+    var r = edit.row, inf = r && r.info;
+    if (!inf || hi - lo > MAX_ONDA) { ondaKey = ''; ondaPicchi = null; disegnaOnda(); return; }
+    var f0 = Math.max(0, Math.min(inf.frames, Math.floor(lo * inf.sr / inf.spf)));
+    var f1 = Math.max(f0 + 1, Math.min(inf.frames, Math.ceil(hi * inf.sr / inf.spf)));
+    var key = r.key + ':' + f0 + '-' + f1;
+    if (key === ondaKey) { disegnaOnda(); return; }
+    ondaKey = key; ondaPicchi = null; disegnaOnda(); // intanto mostra il ripiego
+    var ac = ctx(); if (!ac) return;
+    r.file.slice(inf.offs[f0], inf.offs[f1]).arrayBuffer()
+      .then(function (ab) { return ac.decodeAudioData(ab); })
+      .then(function (buf) {
+        if (key !== ondaKey) return;           // nel frattempo è cambiato brano
+        ondaPicchi = picchi(buf, 200); disegnaOnda();
+      })
+      .catch(function () { if (key === ondaKey) { ondaPicchi = null; disegnaOnda(); } });
+  }
+  function picchi(buf, n) {
+    var ch = buf.getChannelData(0), N = ch.length, out = new Float32Array(n), max = 0;
+    for (var b = 0; b < n; b++) {
+      var i0 = Math.floor(b * N / n), i1 = Math.floor((b + 1) * N / n); if (i1 <= i0) i1 = i0 + 1;
+      var s = 0, c = 0;
+      for (var i = i0; i < i1 && i < N; i++) { var v = ch[i]; s += v * v; c++; }
+      var r = c ? Math.sqrt(s / c) : 0; // energia (RMS): dove si canta vs quasi silenzio
+      out[b] = r; if (r > max) max = r;
+    }
+    var k = max > 0.0008 ? 1 / max : 0;
+    for (var j = 0; j < n; j++) { var y = out[j] * k; out[j] = y > 1 ? 1 : y; }
+    return out;
+  }
+  function disegnaOnda() {
+    var cv = ondaCv; if (!cv) return;
+    var W = onda.clientWidth || 320, H = cv.clientHeight || 40;
+    var dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    var g = cv.getContext('2d'); if (!g) return;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    var cs = getComputedStyle(document.documentElement);
+    var cCyan = (cs.getPropertyValue('--secondo') || '#20c9c9').trim();
+    var cGrey = (cs.getPropertyValue('--muted') || '#8899aa').trim();
+    var lo = edit.lo, hi = edit.hi, seg = edit.seg, mid = H / 2;
+    if (!(hi > lo)) return;
+    function inBrano(t) { return seg && t >= seg.s && t <= seg.e; }
+    if (ondaPicchi) {
+      var n = ondaPicchi.length, bw = W / n;
+      for (var b = 0; b < n; b++) {
+        var t = lo + (b + 0.5) / n * (hi - lo), dentro = inBrano(t);
+        var h = Math.max(1.5, ondaPicchi[b] * (H - 4));
+        g.fillStyle = dentro ? cCyan : cGrey;
+        g.globalAlpha = dentro ? 1 : 0.5;
+        g.fillRect(b * bw, mid - h / 2, Math.max(1, bw - 0.6), h);
+      }
+      g.globalAlpha = 1;
+    } else {
+      // ripiego: linea piatta che distingue la parte tenuta (azzurro) da quella tagliata (grigio)
+      for (var x = 0; x < W; x++) {
+        var tt = lo + (x + 0.5) / W * (hi - lo), d2 = inBrano(tt);
+        g.fillStyle = d2 ? cCyan : cGrey; g.globalAlpha = d2 ? 0.9 : 0.4;
+        g.fillRect(x, mid - 1, 1, 2);
+      }
+      g.globalAlpha = 1;
+    }
+  }
+  function posizionaTesta(t) {
+    if (t == null) t = audio.currentTime || 0;
+    var lo = edit.lo, hi = edit.hi; if (!(hi > lo)) return;
+    var f = Math.max(0, Math.min(1, (t - lo) / (hi - lo)));
+    var el = $('pTesta'); if (el) el.style.left = (f * 100) + '%';
+    onda.setAttribute('aria-valuenow', Math.round(f * 100));
+    onda.setAttribute('aria-valuetext', fmt(t, true));
+  }
+  function tempoDaX(cx) {
+    var r = onda.getBoundingClientRect();
+    var f = r.width ? (cx - r.left) / r.width : 0; f = Math.max(0, Math.min(1, f));
+    return edit.lo + f * (edit.hi - edit.lo);
+  }
+  function scorri(t) {
+    stopAt = null;
+    try { audio.currentTime = t; } catch (e) {}
+    $('pTempo').textContent = fmt(t, true);
+    posizionaTesta(t);
+  }
+  onda.addEventListener('pointerdown', function (e) {
+    edit.trascina = true;
+    try { onda.setPointerCapture(e.pointerId); } catch (x) {}
+    scorri(tempoDaX(e.clientX)); e.preventDefault();
+  });
+  onda.addEventListener('pointermove', function (e) { if (edit.trascina) scorri(tempoDaX(e.clientX)); });
+  onda.addEventListener('pointerup', function () { edit.trascina = false; });
+  onda.addEventListener('pointercancel', function () { edit.trascina = false; });
+  onda.addEventListener('keydown', function (e) {
+    var s = e.shiftKey ? 5 : 1;
+    if (e.key === 'ArrowLeft') { sposta(-s); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { sposta(s); e.preventDefault(); }
+  });
+  window.addEventListener('resize', function () { if ($('dlg').open) disegnaOnda(); });
+
+  function sposta(d) {
+    stopAt = null;
+    var dur = edit.row ? edit.row.info.dur : 0;
+    try { audio.currentTime = Math.max(0, Math.min(dur, (audio.currentTime || 0) + d)); } catch (e) {}
+    aggiornaLettore();
+  }
+  $('pM5').addEventListener('click', function () { sposta(-5); });
+  $('pM1').addEventListener('click', function () { sposta(-1); });
+  $('pP1').addEventListener('click', function () { sposta(1); });
+  $('pP5').addEventListener('click', function () { sposta(5); });
+  $('pGioca').addEventListener('click', function () {
+    anteprimaId = null;
+    if (audio.paused) {
+      var g = segDialogo();
+      // Dentro la parte tenuta, l'ascolto si ferma alla fine scelta.
+      stopAt = (g && audio.currentTime < g.e - 0.02) ? g.e : null;
+      var p = audio.play(); if (p && p.catch) p.catch(function () {});
+    } else audio.pause();
+  });
+  $('bIni').addEventListener('click', function () {
+    $('eIni').value = fld(Math.max(0, round1(audio.currentTime)));
+    impostaFinestra();
+  });
+  $('bFin').addEventListener('click', function () {
+    $('eFin').value = fld(Math.max(0, round1(audio.currentTime)));
+    impostaFinestra();
+  });
+  $('bAscIni').addEventListener('click', function () {
+    var g = segDialogo(); if (!g) return;
+    $('eErr').textContent = '';
+    suona(Math.max(0, g.s - 3), null, null);
+  });
+  $('bAscFin').addEventListener('click', function () {
+    var g = segDialogo(); if (!g) return;
+    $('eErr').textContent = '';
+    suona(Math.max(0, g.e - 6), g.e + 3, null);
+  });
+
+  /* ---------- Copie: più brani dallo stesso file ---------- */
+  var nCopie = 0;
+  // La copia parte dallo stesso file e dagli stessi tagli, senza giudizio, e con il titolo dell'originale più « [copia]»:
+  // così è chiaro che va cambiato (come in "Taglia la prova").
+  function nuovaCopia(r) {
+    var t = String(r.titolo || '').trim();
+    return {
+      key: r.fileKey + '#' + (++nCopie), fileKey: r.fileKey, copia: true,
+      file: r.file, info: r.info, url: null,
+      titolo: t ? t.replace(/ \[copia\]$/, '') + ' [copia]' : '', rating: '',
+      start: r.start, end: r.end, edited: r.edited,
+      sel: true, wasBlocked: false, open: false
+    };
+  }
+  function duplica(r) {
+    audio.pause();
+    var c = nuovaCopia(r);
+    c.nuova = true;                          // resta nella lista solo se viene salvata
+    S.cache[c.key] = c;
+    S.rows.splice(S.rows.indexOf(r) + 1, 0, c);
+    analizza(); disegna();
+    // L'unico motivo per duplicare è un altro ritaglio: apro subito la modifica della copia.
+    apriModifica(c);
+  }
+  // Toglie una copia mai salvata (Annulla o Esc) e rimette il focus sulla matita del brano da cui era nata.
+  function togliCopia(r) {
+    var idx = S.rows.indexOf(r);
+    if (idx < 0) return;
+    if (corrente === r) { audio.pause(); audio.removeAttribute('src'); corrente = null; }
+    if (r.url) URL.revokeObjectURL(r.url);
+    delete S.cache[r.key];
+    S.rows.splice(idx, 1);
+    analizza(); disegna();
+    var orig = S.cache[r.fileKey];
+    if (orig && S.rows.indexOf(orig) >= 0) fuocoSu(orig, 'matita');
+  }
+  // Chiudere senza salvare (tasto Chiudi o Esc): una copia mai salvata non resta nella lista.
+  function chiudiModifica() {
+    var r = edit.row;
+    $('dlg').close();
+    if (!r) return;
+    if (r.nuova) { edit.row = null; togliCopia(r); }
+    else fuocoSu(r, 'matita');
+  }
+  $('eChiudi').addEventListener('click', chiudiModifica);
+  $('dlg').addEventListener('cancel', function (e) { e.preventDefault(); chiudiModifica(); });
+  $('dlg').addEventListener('close', function () { audio.pause(); stopAt = null; });
+  $('eSalva').addEventListener('click', function () {
+    var r = edit.row, dur = r.info.dur;
+    var iniTxt = $('eIni').value.trim(), finTxt = $('eFin').value.trim();
+    var ini = iniTxt === '' ? 0 : parseTempo(iniTxt);
+    var fin = finTxt === '' ? dur : parseTempo(finTxt);
+    if (ini == null || fin == null) {
+      $('eErr').textContent = 'Scrivi i tempi come ore:minuti:secondi, per esempio 00:03:12.';
+      return;
+    }
+    // Il taglio rientra sempre nei limiti del file: niente di negativo, niente oltre la fine.
+    ini = Math.max(0, Math.min(dur, ini));
+    fin = Math.max(0, Math.min(dur, fin));
+    if (fin <= ini) {
+      $('eErr').textContent = 'La fine deve venire dopo l’inizio (il file dura ' + fld(round1(dur)) + ').';
+      return;
+    }
+    r.titolo = $('eNome').value.trim();
+    r.rating = $('eRating').value;
+    r.start = ini; r.end = fin;
+    r.nuova = false;
+    // «Ritagliato» = diverso dal file intero: in lista i tempi vanno sottolineati.
+    r.edited = diverso(ini, 0) || diverso(fin, dur);
+    analizza(); disegna();
+    $('dlg').close();
+    fuocoSu(r, 'matita');
+  });
+
+  /* ============================================================
+     Costruzione dei file: tag ID3 + frame originali, ZIP senza compressione
+     ============================================================ */
+  function utf16(text) {
+    var out = new Uint8Array(2 + text.length * 2);
+    out[0] = 0xFF; out[1] = 0xFE;
+    for (var i = 0; i < text.length; i++) { var c = text.charCodeAt(i); out[2 + i * 2] = c & 255; out[3 + i * 2] = c >> 8; }
+    return out;
+  }
+  function frameId3(id, text) {
+    var body = utf16(text);
+    var data = new Uint8Array(1 + body.length + 2);
+    data[0] = 1; data.set(body, 1);                    // codifica 1 = UTF-16 con BOM, chiuso da due zeri
+    var f = new Uint8Array(10 + data.length);
+    for (var i = 0; i < 4; i++) f[i] = id.charCodeAt(i);
+    var n = data.length;
+    f[4] = (n >>> 24) & 255; f[5] = (n >>> 16) & 255; f[6] = (n >>> 8) & 255; f[7] = n & 255;
+    f.set(data, 10);
+    return f;
+  }
+  function tagId3(r, idx, total) {
+    var album = S.date ? 'Prova del ' + S.date.split('-').reverse().join('/') : 'Prova';
+    var frames = [
+      frameId3('TIT2', r.a.file),
+      frameId3('TPE1', gruppo().nome),          // artista
+      frameId3('TPE2', gruppo().nome),          // artista dell'album: tiene unite le tracce nei lettori musicali
+      frameId3('TALB', album),
+      frameId3('TRCK', (idx + 1) + '/' + total)
+    ];
+    var n = frames.reduce(function (t, f) { return t + f.length; }, 0);
+    var out = new Uint8Array(10 + n);
+    out.set([0x49, 0x44, 0x33, 3, 0, 0, (n >> 21) & 127, (n >> 14) & 127, (n >> 7) & 127, n & 127], 0);
+    var o = 10;
+    frames.forEach(function (f) { out.set(f, o); o += f.length; });
+    return out;
+  }
+  function costruisci(r) {
+    var idx = S.rows.indexOf(r);
+    var bytes = r.file.slice(r.info.offs[r.a.f0], r.info.offs[r.a.f1]);
+    return new Blob([tagId3(r, idx, S.rows.length), bytes], { type: 'audio/mpeg' });
+  }
+
+  var CRC_T = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; }
+    return t;
+  })();
+  function crcBlob(blob) {
+    var CH = 4 * 1048576, c = 0xFFFFFFFF, o = 0;
+    function next() {
+      if (o >= blob.size) return Promise.resolve((c ^ 0xFFFFFFFF) >>> 0);
+      return blob.slice(o, o + CH).arrayBuffer().then(function (ab) {
+        var a = new Uint8Array(ab);
+        for (var i = 0; i < a.length; i++) c = CRC_T[(c ^ a[i]) & 255] ^ (c >>> 8);
+        o += CH;
+        return next();
+      });
+    }
+    return next();
+  }
+  function costruisciZip(entries) {
+    var enc = new TextEncoder(), now = new Date();
+    var dt = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+    var dd = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+    var parts = [], central = [], offset = 0;
+    entries.forEach(function (e) {
+      var name = enc.encode(e.name);
+      var lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+      lh.setUint16(10, dt, true); lh.setUint16(12, dd, true); lh.setUint32(14, e.crc, true);
+      lh.setUint32(18, e.size, true); lh.setUint32(22, e.size, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+      parts.push(lh.buffer, name, e.blob);
+      var ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+      ch.setUint16(12, dt, true); ch.setUint16(14, dd, true); ch.setUint32(16, e.crc, true);
+      ch.setUint32(20, e.size, true); ch.setUint32(24, e.size, true); ch.setUint16(28, name.length, true);
+      ch.setUint32(42, offset, true);
+      central.push(ch.buffer, name);
+      offset += 30 + name.length + e.size;
+    });
+    var cdSize = central.reduce(function (t, b) { return t + (b.byteLength !== undefined ? b.byteLength : b.length); }, 0);
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+    end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+    return new Blob(parts.concat(central, [end.buffer]), { type: 'application/zip' });
+  }
+
+  /* ---------- Scarica ---------- */
+  function occupato(on, testo, p) {
+    $('occupato').hidden = !on;
+    if (on) { $('occupatoTesto').textContent = testo || ''; $('occupatoBarra').style.width = Math.round((p || 0) * 100) + '%'; }
+    aggiornaConto();
+  }
+  function gruppo() { return window.Gruppo ? Gruppo.attuale() : { id: 'sweet-n-queer', nome: 'Sweet ’n’ Queer' }; }
+  function nomeZip() { return 'brani-prova-' + gruppo().id + (S.date ? '-' + S.date : '') + '.zip'; }
+
+  $('btnZip').addEventListener('click', function () {
+    var sel = selezionati();
+    if (!sel.length) return;
+    audio.pause();
+    $('errZip').textContent = '';
+    occupato(true, 'Preparo i brani…', 0);
+    var entries = [], i = 0;
+    function prossimo() {
+      if (i >= sel.length) return Promise.resolve();
+      var r = sel[i], blob = costruisci(r);
+      occupato(true, 'Preparo il brano ' + (i + 1) + ' di ' + sel.length + '…', i / sel.length);
+      return crcBlob(blob).then(function (crc) {
+        entries.push({ name: r.a.fileZip + '.mp3', blob: blob, crc: crc, size: blob.size });
+        i++;
+        return prossimo();
+      });
+    }
+    prossimo().then(function () {
+      var zip = costruisciZip(entries);
+      var url = URL.createObjectURL(zip), a = document.createElement('a');
+      a.href = url; a.download = nomeZip();
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+      occupato(false);
+      fatto('Brani pronti', 'Ho creato ' + sel.length + (sel.length === 1 ? ' brano' : ' brani') + ' nel file ' + nomeZip() + '. Lo trovi tra i download del tuo dispositivo.');
+    }).catch(function () {
+      occupato(false);
+      $('errZip').textContent = 'Non sono riuscito a preparare lo ZIP. Prova con meno brani alla volta.';
+    });
+  });
+
+  /* ---------- Scarica le modifiche (.md) ---------- */
+  // Una riga per brano, nell'ordine della lista. Più righe con lo stesso file = copie dello stesso file.
+  // Il file si riconosce dal nome: per riprendere il lavoro si ricaricano gli stessi MP3.
+  function nomeMd() { return 'ritaglio-prova' + (S.date ? '-' + S.date : '') + '.md'; }
+  function creaMd() {
+    function cella(t) { return String(t == null ? '' : t).replace(/[|\r\n]+/g, ' ').trim(); }
+    var o = '# Ritaglio dei brani\n\n';
+    if (S.date) o += 'Data della prova: ' + S.date + '\n\n';
+    o += '| N | File | Titolo | Inizio | Fine | Giudizio |\n|---|------|--------|--------|------|----------|\n';
+    S.rows.forEach(function (r, i) {
+      o += '| ' + (i + 1) + ' | ' + cella(r.file.name) + ' | ' + cella(r.titolo) + ' | ' + fld(r.start) + ' | ' + fld(r.end) + ' | ' + (r.rating || '') + ' |\n';
+    });
+    return o;
+  }
+  function scaricaMd() {
+    var nome = nomeMd();
+    var blob = new Blob([creaMd()], { type: 'text/markdown;charset=utf-8' });
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+    return nome;
+  }
+  $('btnSalvaMd').addEventListener('click', function () {
+    if (!S.rows.length) return;
+    audio.pause();
+    var nome = scaricaMd();
+    fatto('Modifiche scaricate', 'Ho creato il file ' + nome + ' con titoli, giudizi e tagli di tutti i brani. Lo trovi tra i download del tuo dispositivo. Per riprendere il lavoro, nella prima schermata carica gli stessi MP3 e, nel riquadro «Lavoro salvato», scegli questo file.');
+  });
+
+  /* ---------- Schermata 3 ---------- */
+  function fatto(titolo, testo) {
+    $('fattoTitolo').textContent = titolo;
+    $('fattoTesto').textContent = testo;
+    mostra('sFatto');
+  }
+  $('btnTorna').addEventListener('click', function () { mostra('sBrani'); });
+  // Una nuova prova cancella tutto il lavoro in memoria: chiedi conferma.
+  $('btnNuova').addEventListener('click', function () { $('dNuova').showModal(); });
+  $('nResta').addEventListener('click', function () { $('dNuova').close(); });
+  $('nCancella').addEventListener('click', function () {
+    $('dNuova').close();
+    audio.pause(); audio.removeAttribute('src'); corrente = null;
+    Object.keys(S.cache).forEach(function (k) { if (S.cache[k].url) URL.revokeObjectURL(S.cache[k].url); });
+    S.files = []; S.rows = []; S.cache = {}; S.date = null; S.falliti = [];
+    S.mdFile = null; S.md = null; S.mdUsati = {}; S.mancanti = []; S.mdErrore = null;
+    $('errCarica').textContent = '';
+    aggiornaZone();
+    mostra('sCarica');
+  });
+
+  aggiornaZone();
+})();
+</script>
+</body></html>
