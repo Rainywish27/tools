@@ -110,11 +110,11 @@
   --logo: url("piccola-manovra/logo-orizzontale-negativo.svg");
   --logo-dim: contain;
   --logo-pos: left center;
-  --logo-largo: 276px;
+  --logo-largo: 289px;
   --logo-alto: 28px;
 
-  --font-testo: "Space Mono", "Courier New", monospace;
-  --font-titoli: "Anton", Impact, "Arial Narrow", sans-serif;
+  --font-testo: "Ubuntu Mono", "Courier New", monospace;
+  --font-titoli: "Londrina Solid", Impact, "Arial Narrow", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-brand="piccola-manovra"] {
@@ -148,7 +148,7 @@
     --logo-alto: 32px;
   }
 }
-/* Anton è solo maiuscolo e ha un solo peso */
+/* Londrina Solid: titoli solo maiuscolo, un solo peso */
 :root[data-brand="piccola-manovra"] h1,
 :root[data-brand="piccola-manovra"] h2 {
   font-family: var(--font-titoli);
