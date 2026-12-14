@@ -253,14 +253,14 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
 .onda-cv { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--line) 14%, transparent); }
 .onda-testa { position: absolute; top: 6px; bottom: 0; left: 0; width: 2px; background: var(--accento); transform: translateX(-1px); pointer-events: none; }
 .onda-pallino { position: absolute; top: 0; left: 50%; width: 20px; height: 20px; border-radius: 999px; background: var(--accento); box-shadow: 0 1px 5px rgba(0, 0, 0, .45); transform: translateX(-50%); }
-#dUscita p, #dRicrea p, #dNuova p { margin: 4px 0 20px; line-height: 1.45; }
+#dUscita p { margin: 4px 0 20px; line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body id="artifacts-component-root-html">
 
 <header class="marchio">
-<a class="al-menu" href="../" aria-label="Tutti gli strumenti" title="Tutti gli strumenti">
+<a class="al-menu" href="../" aria-label="Torna al menu dei tool" title="Torna al menu">
   <span class="logo" aria-hidden="true"></span>
 </a>
 </header>
@@ -272,32 +272,30 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
 <main id="sCarica" class="schermata">
   <div>
     <h1>Taglia la prova in brani</h1>
-    <p class="nota">Servono tutti e due i file: la registrazione della prova e il file dei parziali, preso durante la prova con «Parziali della prova». Il taglio avviene qui, sul tuo dispositivo: l’audio non viene inviato da nessuna parte.</p>
+    <p class="nota">Carica la registrazione e il file dei parziali. Il taglio avviene qui, sul tuo dispositivo: l’audio non viene inviato da nessuna parte.</p>
   </div>
 
   <div class="zone">
     <label class="zona" id="zAudio">
       <input id="fAudio" type="file" accept="audio/*,.mp3">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"></path></svg>
-      <span class="tipo">1. Registrazione (MP3)</span>
+      <span class="tipo">Registrazione (MP3)</span>
       <span class="stato" id="sAudio">Tocca per scegliere il file, o trascinalo qui</span>
     </label>
     <label class="zona" id="zMd">
       <input id="fMd" type="file" accept="text/*,.md,.markdown,.txt">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm6 1.5V9h4.5L13 4.5zM8 13h8v1.6H8V13zm0 3.5h8V18H8v-1.5z"></path></svg>
-      <span class="tipo">2. Parziali (.md)</span>
+      <span class="tipo">Parziali (.md)</span>
       <span class="stato" id="sMd">Tocca per scegliere il file, o trascinalo qui</span>
     </label>
   </div>
 
   <p id="errCarica" class="errore" role="alert"></p>
-  <p id="notaLavoro" class="nota" hidden>I brani già creati tengono titoli, giudizi e tagli finché non cambi il file dei parziali.</p>
   <div id="avanza" class="avanza" hidden="">
     <p id="avanzaTesto" class="nota" role="status">Leggo l’audio…</p>
     <div class="barra"><i id="avanzaBarra"></i></div>
   </div>
-  <div><button id="btnCrea" class="grande" type="button" disabled="" aria-describedby="manca">Mostra i brani</button></div>
-  <p id="manca" class="nota">Scegli tutti e due i file per vedere i brani.</p>
+  <div><button id="btnCrea" class="grande" type="button" disabled="">Mostra i brani</button></div>
 </main>
 
 <!-- ====== Schermata 2: brani ====== -->
@@ -436,26 +434,6 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
   </div>
 </dialog>
 
-<!-- ====== Conferma: nuovi parziali al posto del lavoro fatto ====== -->
-<dialog id="dRicrea" aria-labelledby="dRicreaT">
-  <h2 id="dRicreaT" tabindex="-1" autofocus="">Ripartire dal nuovo file dei parziali?</h2>
-  <p>I brani ripartono dal nuovo file: titoli, giudizi e tagli che hai modificato finora si perdono. Se ti servono, rimetti il file dei parziali di prima, torna ai brani e scarica le modifiche (.md).</p>
-  <div class="bottoni">
-    <button id="rRicrea" type="button" class="pieno">Riparti dal nuovo file</button>
-    <button id="rResta" type="button">Resta qui</button>
-  </div>
-</dialog>
-
-<!-- ====== Conferma nuova prova ====== -->
-<dialog id="dNuova" aria-labelledby="dNuovaT">
-  <h2 id="dNuovaT" tabindex="-1" autofocus="">Iniziare una nuova prova?</h2>
-  <p>Titoli, giudizi e tagli di questa prova si cancellano. Se ti servono ancora, torna ai brani e scarica le modifiche (.md).</p>
-  <div class="bottoni">
-    <button id="nCancella" type="button" class="pieno">Cancella e ricomincia</button>
-    <button id="nResta" type="button">Resta qui</button>
-  </div>
-</dialog>
-
 <script>
 (function () {
   'use strict';
@@ -530,13 +508,8 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     meta: { date: null, durata: null, gruppo: null },
     rows: [],
     shift: 0,
-    url: null,
-    mdKey: '',        // il file dei parziali da cui vengono i brani in lista
-    toccato: false    // qualche brano è stato modificato a mano dopo la creazione dei tagli
+    url: null
   };
-  function chiaveFile(f) { return f ? f.name + '|' + f.size + '|' + f.lastModified : ''; }
-  // I brani in lista vengono ancora da questo file dei parziali: tornando ai brani il lavoro resta.
-  function stessiParziali() { return S.rows.length > 0 && !!S.mdFile && chiaveFile(S.mdFile) === S.mdKey; }
   var audio = $('audio');
 
   function mostra(id) {
@@ -564,13 +537,6 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     $('sAudio').innerHTML = a ? '<span class="nomefile">' + esc(a.name) + '</span><br>' + mb(a.size) + ' · tocca per cambiare' : 'Tocca per scegliere il file, o trascinalo qui';
     $('sMd').innerHTML = m ? '<span class="nomefile">' + esc(m.name) + '</span><br>tocca per cambiare' : 'Tocca per scegliere il file, o trascinalo qui';
     $('btnCrea').disabled = !(a && m);
-    // Finché manca un file, dice quale: servono tutti e due.
-    $('manca').hidden = !!(a && m);
-    $('manca').textContent = !a && !m ? 'Scegli tutti e due i file per vedere i brani.'
-      : !a ? 'Per vedere i brani manca la registrazione (MP3).'
-      : 'Per vedere i brani manca il file dei parziali (.md).';
-    $('btnCrea').textContent = stessiParziali() ? 'Torna ai brani' : 'Mostra i brani';
-    $('notaLavoro').hidden = !S.rows.length;
   }
   ['fAudio', 'fMd'].forEach(function (id) {
     $(id).addEventListener('change', function (e) {
@@ -839,8 +805,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
         bl.setAttribute('aria-label', (a.blocked ? 'Da correggere: ' : 'Da controllare: ') + a.file);
         bl.title = a.blocked ? 'Da correggere' : 'Da controllare';
         bl.setAttribute('aria-expanded', r.open ? 'true' : 'false');
-        bl.dataset.riga = idx; bl.dataset.tipo = 'avviso';
-        bl.addEventListener('click', function () { r.open = !r.open; disegna(); fuocoSu(r, 'avviso'); });
+        bl.addEventListener('click', function () { r.open = !r.open; disegna(); });
         az.appendChild(bl);
       }
       var bp = document.createElement('button');
@@ -909,12 +874,12 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
   document.addEventListener('cambiogruppo', function () {
     if (!$('sBrani').hidden) scriviGruppo();
   });
-  // Dopo che la lista è stata ridisegnata, rimette il focus sul tasto dello stesso brano.
-  function fuocoSu(r, tipo) {
+
+  // Dopo che la lista è stata ridisegnata, rimette il focus sulla matita dello stesso brano.
+  function fuocoSu(r) {
     var idx = S.rows.indexOf(r);
     if (idx < 0) return;
-    var b = $('lista').querySelector('[data-riga="' + idx + '"][data-tipo="' + tipo + '"]')
-      || $('lista').querySelector('[data-riga="' + idx + '"][data-tipo="matita"]');
+    var b = $('lista').querySelector('[data-riga="' + idx + '"][data-tipo="matita"]');
     if (b) b.focus();
   }
 
@@ -945,15 +910,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
   $('regolaSposta').addEventListener('toggle', aggiornaEtichettaSposta);
 
   /* ---------- Creazione dei tagli ---------- */
-  // Con un nuovo file dei parziali i brani ripartono da quello: se ci sono modifiche a mano, chiedi prima.
   $('btnCrea').addEventListener('click', function () {
-    if (S.toccato && !stessiParziali()) { $('dRicrea').showModal(); return; }
-    creaTagli();
-  });
-  $('rResta').addEventListener('click', function () { $('dRicrea').close(); });
-  $('rRicrea').addEventListener('click', function () { $('dRicrea').close(); creaTagli(); });
-
-  function creaTagli() {
     var btn = $('btnCrea');
     btn.disabled = true;
     $('errCarica').textContent = '';
@@ -961,18 +918,13 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     $('avanzaTesto').textContent = 'Leggo i tempi…';
     $('avanzaBarra').style.width = '0';
 
-    // Stesso file dei parziali: si tengono i brani già in lista, con titoli, giudizi e tagli.
-    var leggiTempi = stessiParziali() ? Promise.resolve() : S.mdFile.text().then(function (txt) {
+    S.mdFile.text().then(function (txt) {
       var res = parseMd(txt);
       if (!res.rows.length) throw new Error('md');
       S.meta = res.meta;
       S.rows = res.rows;
       // Il file dei parziali dice di che gruppo è la prova: vale lui, non l'ultimo gruppo usato su questo dispositivo.
       if (S.meta.gruppo && window.Gruppo) Gruppo.imposta(S.meta.gruppo, { origine: 'file' });
-      S.mdKey = chiaveFile(S.mdFile);
-      S.toccato = false;
-    });
-    leggiTempi.then(function () {
       var key = S.audioFile.name + '|' + S.audioFile.size + '|' + S.audioFile.lastModified;
       if (S.info && S.infoKey === key) return S.info;
       $('avanzaTesto').textContent = 'Leggo l’audio…';
@@ -995,8 +947,8 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
         ? 'Nel file dei parziali non trovo la tabella dei brani. Serve il file .md scaricato da «Parziali della prova».'
         : 'Non riesco a leggere questo MP3. Controlla che sia la registrazione dell’H2n in formato MP3.';
     }).then(function () { aggiornaZone(); });
-  }
-  $('btnIndietro').addEventListener('click', function () { audio.pause(); aggiornaZone(); mostra('sCarica'); });
+  });
+  $('btnIndietro').addEventListener('click', function () { audio.pause(); mostra('sCarica'); });
 
   // Uscire dal menu abbandona il lavoro in corso (audio e tagli vivono solo in memoria): chiedi conferma con un dialog.
   (function () {
@@ -1291,14 +1243,13 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     S.rows.splice(idx, 1);
     analizza(); disegna();
     var prima = S.rows[Math.max(0, idx - 1)];
-    if (prima) fuocoSu(prima, 'matita');
+    if (prima) fuocoSu(prima);
   }
   $('eTogli').addEventListener('click', function () {
     var r = edit.row;
     if (!r || !r.copia) return;
     edit.row = null;
     $('dlg').close();
-    S.toccato = true;
     togliCopia(r);
   });
 
@@ -1308,7 +1259,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     $('dlg').close();
     if (!r) return;
     if (r.nuova) { edit.row = null; togliCopia(r); }
-    else fuocoSu(r, 'matita');
+    else fuocoSu(r);
   }
   $('eChiudi').addEventListener('click', chiudiModifica);
   $('dlg').addEventListener('cancel', function (e) { e.preventDefault(); chiudiModifica(); });
@@ -1335,10 +1286,9 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     r.rating = $('eRating').value;
     r.start = ini; r.end = fin; r.iniBad = null; r.finBad = null;
     r.nuova = false;
-    S.toccato = true;
     analizza(); disegna();
     $('dlg').close();
-    fuocoSu(r, 'matita');
+    fuocoSu(r);
   });
 
   /* ============================================================
@@ -1506,14 +1456,9 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     mostra('sFatto');
   }
   $('btnTorna').addEventListener('click', function () { mostra('sBrani'); });
-  // Una nuova prova cancella tutto il lavoro in memoria: chiedi conferma.
-  $('btnNuova').addEventListener('click', function () { $('dNuova').showModal(); });
-  $('nResta').addEventListener('click', function () { $('dNuova').close(); });
-  $('nCancella').addEventListener('click', function () {
-    $('dNuova').close();
+  $('btnNuova').addEventListener('click', function () {
     audio.pause(); audio.removeAttribute('src');
     S.audioFile = null; S.mdFile = null; S.info = null; S.infoKey = ''; S.rows = [];
-    S.mdKey = ''; S.toccato = false;
     if (S.url) { URL.revokeObjectURL(S.url); S.url = null; }
     aggiornaZone();
     mostra('sCarica');
