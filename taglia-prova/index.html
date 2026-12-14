@@ -712,35 +712,15 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
       }
       a.base = pulisciNome(r.name);
       a.noName = !a.base;
-      if (a.noName) a.base = 'Brano ' + p2(idx + 1);
+      if (a.noName) a.base = 'Brano';
+      // Nome del file: numero del brano nella lista + titolo. Il numero dà l'ordine della prova e rende unico ogni nome.
+      a.file = p2(idx + 1) + ' ' + a.base;
+      if (a.noName && !a.blocked) a.problems.push({ lvl: 'warn', txt: 'Il brano non ha titolo: il file si chiamerà «' + esc(a.file) + '». Tocca la matita per darglielo.' });
+      a.warn = a.problems.some(function (p) { return p.lvl === 'warn'; });
       r.a = a;
 
       if (a.blocked) { r.sel = false; r.wasBlocked = true; }
       else if (r.wasBlocked) { r.sel = true; r.wasBlocked = false; }
-    });
-
-    // titoli doppi (tra i brani che si possono tagliare): numero in fondo al titolo
-    var gruppi = {};
-    S.rows.forEach(function (r, idx) {
-      if (r.a.blocked) return;
-      var k = r.a.base.toLowerCase();
-      (gruppi[k] = gruppi[k] || []).push(idx);
-    });
-    var usati = {};
-    S.rows.forEach(function (r, idx) {
-      var a = r.a, k = a.base.toLowerCase();
-      a.file = a.base;
-      if (!a.blocked && gruppi[k].length > 1) {
-        var altri = gruppi[k].filter(function (j) { return j !== idx; }).map(function (j) { return j + 1; });
-        a.file = a.base + ' - ' + p2(idx + 1);
-        a.problems.push({ lvl: 'warn', txt: 'Questo titolo è uguale a quello del brano ' + altri.join(', ') + ': nel nome del file aggiungo « - ' + p2(idx + 1) + '». Se vuoi un altro nome, tocca la matita.' });
-      }
-      if (a.noName && !a.blocked) a.problems.push({ lvl: 'warn', txt: 'Il brano non ha titolo: il file si chiamerà «' + esc(a.file) + '». Tocca la matita per darglielo.' });
-      while (usati[a.file.toLowerCase()]) a.file += ' bis';
-      usati[a.file.toLowerCase()] = 1;
-      // Il giudizio va nel nome del file della traccia, non nel titolo ID3 (resta a.file pulito).
-      a.fileZip = a.file + (r.rating ? ' [' + r.rating + ']' : '');
-      a.warn = a.problems.some(function (p) { return p.lvl === 'warn'; });
     });
   }
 
@@ -779,7 +759,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
       corpo.className = 'corpo';
       var t = document.createElement('div');
       t.className = 'titolo';
-      t.textContent = p2(idx + 1) + '. ' + a.file + (faccia(r.rating) ? '  ' + faccia(r.rating) : '');
+      t.textContent = p2(idx + 1) + '. ' + a.base + (faccia(r.rating) ? '  ' + faccia(r.rating) : '');
       var d = document.createElement('div');
       d.className = 'tempi';
       if (a.blocked) {
@@ -1314,7 +1294,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
   function tagId3(r, idx, total) {
     var album = S.meta.date ? 'Prova del ' + S.meta.date.split('-').reverse().join('/') : 'Prova';
     var frames = [
-      frameId3('TIT2', r.a.file),
+      frameId3('TIT2', r.a.base),               // titolo senza numero: il numero è già in TRCK
       frameId3('TPE1', gruppo().nome),          // artista
       frameId3('TPE2', gruppo().nome),          // artista dell'album: tiene unite le tracce nei lettori musicali
       frameId3('TALB', album),
@@ -1397,7 +1377,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
       var r = sel[i], blob = costruisci(r);
       occupato(true, 'Preparo il brano ' + (i + 1) + ' di ' + sel.length + '…', i / sel.length);
       return crcBlob(blob).then(function (crc) {
-        entries.push({ name: r.a.fileZip + '.mp3', blob: blob, crc: crc, size: blob.size });
+        entries.push({ name: r.a.file + '.mp3', blob: blob, crc: crc, size: blob.size });
         i++;
         return prossimo();
       });
