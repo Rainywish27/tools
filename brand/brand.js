@@ -28,7 +28,7 @@
       alias: ['pm'],
       barra: '#1C1C1A',
       favicon: 'piccola-manovra/favicon.svg', // relativo a questa cartella brand/
-      font: 'https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap'
+      font: 'https://fonts.googleapis.com/css2?family=Londrina+Solid&family=Ubuntu+Mono:wght@400;700&display=swap'
     }
   ];
   var PREDEFINITO = GRUPPI[0];
