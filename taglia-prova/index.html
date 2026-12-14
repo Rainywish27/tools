@@ -844,8 +844,8 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     var g = gruppo();
     var dalFile = (S.meta.gruppo && window.Gruppo) ? Gruppo.trova(S.meta.gruppo) : null;
     var t = 'Artista nei brani: ' + g.nome;
-    if (!S.meta.gruppo) t += '. Il file dei parziali non indica il gruppo: se non è questo, cambialo con il pulsante delle frecce in alto a destra.';
-    else if (!dalFile) t += '. Il file dei parziali indica «' + S.meta.gruppo + '», che non conosco: scegli il gruppo giusto con il pulsante delle frecce in alto a destra.';
+    if (!S.meta.gruppo) t += '. Se non è giusto, cambialo in alto a destra.';
+    else if (!dalFile) t += '. Il file dei parziali indica «' + S.meta.gruppo + '»: scegli il gruppo giusto in alto a destra.';
     else if (dalFile.id === g.id) t += ' (dal file dei parziali).';
     else t += '. Il file dei parziali diceva «' + dalFile.nome + '».';
     $('notaGruppo').textContent = t;
