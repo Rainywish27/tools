@@ -316,7 +316,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
   </div>
 
   <h2 class="regola-tit">Regolazioni dei tagli</h2>
-  <p class="nota regola-intro">Ogni brano è tagliato con 2 secondi di margine prima e dopo. Se lo correggi a mano con la matita, valgono esatti l’inizio e la fine che scrivi tu, e in lista restano sottolineati.</p>
+  <p class="nota regola-intro">Ogni brano è tagliato con 2 secondi di margine prima e dopo. Se lo correggi a mano con la matita, valgono esatti l’inizio e la fine che scrivi tu, e in lista restano sottolineati. Se un tratto ha due canzoni, duplicalo con il tasto copia.</p>
 
   <details class="regola" id="regolaSposta">
     <summary>
@@ -421,6 +421,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     <button id="eSalva" type="button" class="pieno">Salva</button>
     <button id="eChiudi" type="button">Chiudi</button>
   </div>
+  <button id="eTogli" type="button" class="pericolo" style="width:100%;margin-top:10px" hidden="">Elimina questa copia</button>
 </dialog>
 
 <!-- ====== Conferma uscita al menu ====== -->
@@ -711,35 +712,17 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
       }
       a.base = pulisciNome(r.name);
       a.noName = !a.base;
-      if (a.noName) a.base = 'Brano ' + p2(idx + 1);
+      if (a.noName) a.base = 'Brano';
+      // Nome del file: numero del brano nella lista + titolo. Il numero dà l'ordine della prova e rende unico ogni nome.
+      a.file = p2(idx + 1) + ' ' + a.base;
+      if (a.noName && !a.blocked) a.problems.push({ lvl: 'warn', txt: 'Il brano non ha titolo: il file si chiamerà «' + esc(a.file) + '». Tocca la matita per darglielo.' });
+      // Copia con il titolo ancora preso dall'originale: va da controllare finché non lo cambi (ma si può anche tenere così).
+      if (r.copia && / \[copia\]$/.test(String(r.name || '').trim()) && !a.blocked) a.problems.push({ lvl: 'warn', txt: 'Questa copia ha ancora il titolo dell’originale: il file si chiamerà «' + esc(a.file) + '». Tocca la matita per cambiarlo.' });
+      a.warn = a.problems.some(function (p) { return p.lvl === 'warn'; });
       r.a = a;
 
       if (a.blocked) { r.sel = false; r.wasBlocked = true; }
       else if (r.wasBlocked) { r.sel = true; r.wasBlocked = false; }
-    });
-
-    // titoli doppi (tra i brani che si possono tagliare): numero in fondo al titolo
-    var gruppi = {};
-    S.rows.forEach(function (r, idx) {
-      if (r.a.blocked) return;
-      var k = r.a.base.toLowerCase();
-      (gruppi[k] = gruppi[k] || []).push(idx);
-    });
-    var usati = {};
-    S.rows.forEach(function (r, idx) {
-      var a = r.a, k = a.base.toLowerCase();
-      a.file = a.base;
-      if (!a.blocked && gruppi[k].length > 1) {
-        var altri = gruppi[k].filter(function (j) { return j !== idx; }).map(function (j) { return j + 1; });
-        a.file = a.base + ' - ' + p2(idx + 1);
-        a.problems.push({ lvl: 'warn', txt: 'Questo titolo è uguale a quello del brano ' + altri.join(', ') + ': nel nome del file aggiungo « - ' + p2(idx + 1) + '». Se vuoi un altro nome, tocca la matita.' });
-      }
-      if (a.noName && !a.blocked) a.problems.push({ lvl: 'warn', txt: 'Il brano non ha titolo: il file si chiamerà «' + esc(a.file) + '». Tocca la matita per darglielo.' });
-      while (usati[a.file.toLowerCase()]) a.file += ' bis';
-      usati[a.file.toLowerCase()] = 1;
-      // Il giudizio va nel nome del file della traccia, non nel titolo ID3 (resta a.file pulito).
-      a.fileZip = a.file + (r.rating ? ' [' + r.rating + ']' : '');
-      a.warn = a.problems.some(function (p) { return p.lvl === 'warn'; });
     });
   }
 
@@ -751,7 +734,8 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     pausa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5h3.5v15H7zM13.5 4.5H17v15h-3.5z"/></svg>',
     matita: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.8 9.95l-3.75-3.75L3 17.25zM20.7 7.05a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>',
     blocco: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 5h2.4l-.4 7h-1.6l-.4-7zm1.2 11.2a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8z"/></svg>',
-    avviso: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6a1.5 1.5 0 0 1 1.3.75l9 15.6A1.5 1.5 0 0 1 21 21.2H3a1.5 1.5 0 0 1-1.3-2.25l9-15.6A1.5 1.5 0 0 1 12 2.6zm-1 6.4.4 6h1.2l.4-6H11zm1 8.9a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z"/></svg>'
+    avviso: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6a1.5 1.5 0 0 1 1.3.75l9 15.6A1.5 1.5 0 0 1 21 21.2H3a1.5 1.5 0 0 1-1.3-2.25l9-15.6A1.5 1.5 0 0 1 12 2.6zm-1 6.4.4 6h1.2l.4-6H11zm1 8.9a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z"/></svg>',
+    copia: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H6a2 2 0 0 0-2 2v12h2V3h10V1zm3 4H10a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H10V7h9v14z"/></svg>'
   };
 
   function disegna() {
@@ -777,7 +761,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
       corpo.className = 'corpo';
       var t = document.createElement('div');
       t.className = 'titolo';
-      t.textContent = p2(idx + 1) + '. ' + a.file + (faccia(r.rating) ? '  ' + faccia(r.rating) : '');
+      t.textContent = p2(idx + 1) + '. ' + a.base + (faccia(r.rating) ? '  ' + faccia(r.rating) : '');
       var d = document.createElement('div');
       d.className = 'tempi';
       if (a.blocked) {
@@ -815,11 +799,20 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
       az.appendChild(bp);
       var be = document.createElement('button');
       be.type = 'button'; be.className = 'ic';
+      be.dataset.riga = idx; be.dataset.tipo = 'matita';
       be.innerHTML = ICONE.matita;
       be.setAttribute('aria-label', 'Modifica ' + a.file);
       be.title = 'Modifica';
       be.addEventListener('click', function () { apriModifica(r); });
       az.appendChild(be);
+      // Copia: un altro brano dallo stesso tratto, per esempio quando i parziali ne hanno unito due o ne manca uno.
+      var bc = document.createElement('button');
+      bc.type = 'button'; bc.className = 'ic';
+      bc.innerHTML = ICONE.copia;
+      bc.title = 'Duplica';
+      bc.setAttribute('aria-label', 'Duplica ' + a.file);
+      bc.addEventListener('click', function () { duplica(r); });
+      az.appendChild(bc);
 
       li.appendChild(chk); li.appendChild(corpo); li.appendChild(az);
 
@@ -863,6 +856,14 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
   document.addEventListener('cambiogruppo', function () {
     if (!$('sBrani').hidden) scriviGruppo();
   });
+
+  // Dopo che la lista è stata ridisegnata, rimette il focus sulla matita dello stesso brano.
+  function fuocoSu(r) {
+    var idx = S.rows.indexOf(r);
+    if (idx < 0) return;
+    var b = $('lista').querySelector('[data-riga="' + idx + '"][data-tipo="matita"]');
+    if (b) b.focus();
+  }
 
   function selezionati() { return S.rows.filter(function (r) { return r.sel && !r.a.blocked; }); }
   function aggiornaConto() {
@@ -1029,8 +1030,11 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
   function apriModifica(r) {
     audio.pause(); stopAt = null;
     edit.row = r;
-    $('dTitolo').textContent = 'Modifica il brano ' + p2(S.rows.indexOf(r) + 1);
+    // Una copia nuova sta subito sotto l'originale: il titolo del dialogo dice il numero dell'originale.
+    $('dTitolo').textContent = r.nuova ? 'Copia del brano ' + p2(S.rows.indexOf(r)) : 'Modifica il brano ' + p2(S.rows.indexOf(r) + 1);
+    $('eChiudi').textContent = r.nuova ? 'Annulla' : 'Chiudi';   // per una copia nuova chiudere vuol dire rinunciarci
     $('eNome').value = r.name;
+    $('eTogli').hidden = !r.copia || !!r.nuova;   // una copia appena creata si toglie già con «Chiudi»
     if (!$('eRating').options.length) {
       var selR = $('eRating');
       var vuoto = document.createElement('option'); vuoto.value = ''; vuoto.textContent = '—'; selR.appendChild(vuoto);
@@ -1200,7 +1204,49 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     $('eErr').textContent = '';
     suona(Math.max(0, e + S.shift - 6), e + S.shift + 3, null);
   });
-  $('eChiudi').addEventListener('click', function () { $('dlg').close(); });
+  /* ---------- Copie: più brani dallo stesso tratto (come in "Ritaglia i brani") ---------- */
+  var nCopie = 0;
+  // La copia parte dagli stessi tempi del brano, senza giudizio, e con il titolo dell'originale più « [copia]»: così è chiaro che va cambiato.
+  function duplica(r) {
+    audio.pause();
+    var c = {
+      id: 'c' + (++nCopie), copia: true, nuova: true,   // nuova: resta nella lista solo se viene salvata
+      name: r.name && String(r.name).trim() ? String(r.name).trim().replace(/ \[copia\]$/, '') + ' [copia]' : '', rating: '',
+      start: r.start, end: r.end, iniBad: r.iniBad, finBad: r.finBad,
+      edited: r.edited, sel: true, wasBlocked: false, open: false
+    };
+    S.rows.splice(S.rows.indexOf(r) + 1, 0, c);
+    analizza(); disegna();
+    apriModifica(c);
+  }
+  // Toglie una copia e rimette il focus sulla matita del brano che la precedeva.
+  function togliCopia(r) {
+    var idx = S.rows.indexOf(r);
+    if (idx < 0) return;
+    if (anteprimaId === r.id) { audio.pause(); anteprimaId = null; }
+    S.rows.splice(idx, 1);
+    analizza(); disegna();
+    var prima = S.rows[Math.max(0, idx - 1)];
+    if (prima) fuocoSu(prima);
+  }
+  $('eTogli').addEventListener('click', function () {
+    var r = edit.row;
+    if (!r || !r.copia) return;
+    edit.row = null;
+    $('dlg').close();
+    togliCopia(r);
+  });
+
+  // Chiudere senza salvare (tasto Chiudi o Esc): una copia mai salvata non resta nella lista.
+  function chiudiModifica() {
+    var r = edit.row;
+    $('dlg').close();
+    if (!r) return;
+    if (r.nuova) { edit.row = null; togliCopia(r); }
+    else fuocoSu(r);
+  }
+  $('eChiudi').addEventListener('click', chiudiModifica);
+  $('dlg').addEventListener('cancel', function (e) { e.preventDefault(); chiudiModifica(); });
   $('dlg').addEventListener('close', function () { audio.pause(); stopAt = null; });
   $('eSalva').addEventListener('click', function () {
     var ini = campo('eIni'), finTxt = $('eFin').value.trim(), fin = campo('eFin');
@@ -1223,8 +1269,10 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
     r.name = $('eNome').value.trim();
     r.rating = $('eRating').value;
     r.start = ini; r.end = fin; r.iniBad = null; r.finBad = null;
+    r.nuova = false;
     analizza(); disegna();
     $('dlg').close();
+    fuocoSu(r);
   });
 
   /* ============================================================
@@ -1250,7 +1298,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
   function tagId3(r, idx, total) {
     var album = S.meta.date ? 'Prova del ' + S.meta.date.split('-').reverse().join('/') : 'Prova';
     var frames = [
-      frameId3('TIT2', r.a.file),
+      frameId3('TIT2', r.a.base),               // titolo senza numero: il numero è già in TRCK
       frameId3('TPE1', gruppo().nome),          // artista
       frameId3('TPE2', gruppo().nome),          // artista dell'album: tiene unite le tracce nei lettori musicali
       frameId3('TALB', album),
@@ -1333,7 +1381,7 @@ dialog .errore { margin: 0 0 8px; font-size: 0.9rem; }
       var r = sel[i], blob = costruisci(r);
       occupato(true, 'Preparo il brano ' + (i + 1) + ' di ' + sel.length + '…', i / sel.length);
       return crcBlob(blob).then(function (crc) {
-        entries.push({ name: r.a.fileZip + '.mp3', blob: blob, crc: crc, size: blob.size });
+        entries.push({ name: r.a.file + '.mp3', blob: blob, crc: crc, size: blob.size });
         i++;
         return prossimo();
       });
