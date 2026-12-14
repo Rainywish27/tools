@@ -15,6 +15,7 @@ Le pagine sono una sola per strumento; il gruppo (Sweet 'n' Queer o Piccola Mano
 
 - **Link per gruppo**: `?gruppo=sweet-n-queer` oppure `?gruppo=piccola-manovra`. Il dispositivo ricorda l'ultimo gruppo usato; senza link e senza memoria vale Sweet 'n' Queer. Si cambia anche dal pulsante nella barra in alto.
 - **Brand**: `brand/brand.js` (elenco dei gruppi e scelta) e `brand/brand.css` (colori e font per ruolo). Le pagine usano solo i ruoli (`--accento`, `--secondo`, `--evidenza`…), mai i colori di un gruppo.
+- **Immagine coordinata di Piccola Manovra**: [brand/piccola-manovra/](brand/piccola-manovra/), la guida a logo, colori, caratteri e tono. È la pagina generata da `Piccola-manovra_genera-loghi.py` (cartella dell'immagine coordinata): si rigenera lì e si copia qui, non si modifica a mano.
 - **Lista canzoni**: `parziali/brani-<gruppo>.md`, un titolo per riga.
 - **File esportati**: Parziali scrive `Gruppo: …` nel file `.md`; Taglia la prova lo legge, lo usa come artista nei metadati MP3 e lo mette nel nome dello ZIP (`tracce-prova-<gruppo>-<data>.zip`).
 
