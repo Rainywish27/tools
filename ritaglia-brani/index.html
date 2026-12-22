@@ -307,7 +307,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 <main id="sCarica" class="schermata">
   <div>
     <h1>Ritaglia i brani della prova</h1>
-    <p class="nota">Carica i file MP3 della prova, uno per brano. Il ritaglio avviene qui, sul tuo dispositivo: l’audio non viene inviato da nessuna parte.</p>
+    <p class="nota">Carica un MP3 per ogni brano. I file restano sul tuo dispositivo.</p>
   </div>
 
   <div class="zone una">
@@ -315,28 +315,28 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
       <input id="fAudio" type="file" accept="audio/mpeg,.mp3" multiple>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"></path></svg>
       <span class="tipo">Brani della prova (MP3)</span>
-      <span class="stato" id="sAudio">Tocca per sceglierli, o trascinali qui. Puoi selezionarne più di uno insieme.</span>
+      <span class="stato" id="sAudio">Tocca per sceglierli, anche tutti insieme.</span>
     </label>
     <!-- Secondario: serve solo a chi riprende un lavoro salvato. Stessa forma della zona MP3, più piccola. -->
     <div class="riga-lavoro">
       <label class="zona piccola" id="zMd">
         <input id="fMd" type="file" accept="text/*,.md,.markdown,.txt">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm6 1.5V9h4.5L13 4.5zM8 13h8v1.6H8V13zm0 3.5h8V18H8v-1.5z"></path></svg>
-        <span class="tipo">Lavoro salvato (.md)</span>
+        <span class="tipo">Riprendi un lavoro (.md)</span>
         <span class="stato" id="sMd" aria-live="polite"></span>
       </label>
-      <button id="togliMd" class="ic" type="button" aria-label="Togli il lavoro salvato" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></svg></button>
+      <button id="togliMd" class="ic" type="button" aria-label="Togli il file delle modifiche" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></svg></button>
     </div>
   </div>
 
   <p id="errCarica" class="errore" role="alert"></p>
   <ol id="scelti" class="scelti" aria-label="File scelti"></ol>
-  <p id="notaLavoro" class="nota" hidden>Titoli, giudizi e tagli dei brani già preparati restano, anche se togli un file e poi lo rimetti.</p>
+  <p id="notaLavoro" class="nota" hidden>Le modifiche già fatte restano.</p>
   <div id="avanza" class="avanza" hidden="">
     <p id="avanzaTesto" class="nota" role="status">Leggo i file…</p>
     <div class="barra"><i id="avanzaBarra"></i></div>
   </div>
-  <div><button id="btnCrea" class="grande" type="button" disabled="">Prepara i brani</button></div>
+  <div><button id="btnCrea" class="grande" type="button" disabled="">Mostra i brani</button></div>
 </main>
 
 <!-- ====== Schermata 2: brani ====== -->
@@ -352,7 +352,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     <button id="btnIndietro" type="button">Cambia file</button>
   </div>
 
-  <p class="nota">Ogni brano parte dal file intero. Tocca la matita per cambiare titolo e giudizio e per ritagliare inizio e fine: i tempi ritagliati restano sottolineati. Se un file contiene più canzoni, duplicalo con il tasto copia e ritaglia ogni copia.</p>
+  <p class="nota">Tocca la matita per titolo, giudizio e tagli. Se un file ha più canzoni, duplicalo con il tasto copia.</p>
 
   <div class="comandi">
     <button id="btnTutti" type="button">Seleziona tutti</button>
@@ -371,7 +371,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
       <button id="btnZip" class="grande" type="button">Scarica i brani (ZIP)</button>
       <button id="btnSalvaMd" class="grande secondo" type="button">Scarica le modifiche (.md)</button>
     </div>
-    <p class="nota">«Scarica le modifiche» crea un file .md con titoli, giudizi e tagli di tutti i brani. Per riprendere il lavoro, nella prima schermata carica gli stessi MP3 e questo file nel riquadro «Lavoro salvato».</p>
+    <p class="nota">Se chiudi la pagina perdi le modifiche: scaricale per riprendere un altro giorno.</p>
     <p id="errZip" class="errore" role="alert"></p>
   </div>
 </main>
@@ -380,7 +380,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 <main id="sFatto" class="schermata" hidden="">
   <div class="fatto">
     <div class="segno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 16.6 4.9 12.3a1.3 1.3 0 0 1 1.8-1.8l2.5 2.5 7.9-7.9a1.3 1.3 0 0 1 1.8 1.8l-8.8 8.8a1.3 1.3 0 0 1-1.9 0z"></path></svg></div>
-    <h1 id="fattoTitolo">Brani pronti</h1>
+    <h1 id="fattoTitolo">Brani scaricati</h1>
     <p id="fattoTesto"></p>
     <div class="comandi">
       <button id="btnTorna" class="pieno" type="button">Torna ai brani</button>
@@ -430,7 +430,6 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
       <button id="bAscFin" type="button">Ascolta la fine</button>
     </div>
   </div>
-  <p class="nota" style="margin:-2px 0 10px">Lascia vuoti inizio o fine per tenere l’inizio o la fine del file.</p>
 
   <p id="eErr" class="errore" role="alert"></p>
   <div class="bottoni">
@@ -442,9 +441,9 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 <!-- ====== Conferma uscita al menu ====== -->
 <dialog id="dUscita" aria-labelledby="dUscitaT">
   <h2 id="dUscitaT" tabindex="-1" autofocus="">Tornare al menu?</h2>
-  <p>Il lavoro su questa prova (titoli, giudizi e tagli non ancora esportati) andrà perso.</p>
+  <p>Perdi titoli, giudizi e tagli che non hai scaricato nel file .md.</p>
   <div class="bottoni">
-    <button id="uEsci" type="button" class="pieno">Esci senza salvare</button>
+    <button id="uEsci" type="button" class="pieno">Esci comunque</button>
     <button id="uResta" type="button">Resta qui</button>
   </div>
 </dialog>
@@ -452,7 +451,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 <!-- ====== Conferma nuova prova ====== -->
 <dialog id="dNuova" aria-labelledby="dNuovaT">
   <h2 id="dNuovaT" tabindex="-1" autofocus="">Iniziare una nuova prova?</h2>
-  <p>Titoli, giudizi e tagli di questa prova si cancellano. Se ti servono ancora, torna ai brani e scarica le modifiche (.md).</p>
+  <p>Perdi titoli, giudizi e tagli che non hai scaricato nel file .md.</p>
   <div class="bottoni">
     <button id="nCancella" type="button" class="pieno">Cancella e ricomincia</button>
     <button id="nResta" type="button">Resta qui</button>
@@ -460,11 +459,11 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 </dialog>
 
 <dialog id="dRiparti" aria-labelledby="dRipartiT">
-  <h2 id="dRipartiT" tabindex="-1" autofocus="">Ripartire dal lavoro salvato?</h2>
+  <h2 id="dRipartiT" tabindex="-1" autofocus="">Sostituire le modifiche?</h2>
   <p>I brani torneranno come in «<span id="rNome"></span>»: le modifiche fatte qui si perdono.</p>
   <div class="bottoni">
-    <button id="rSalva" type="button" class="pieno">Scarica le modifiche e riparti</button>
-    <button id="rRiparti" type="button">Riparti senza salvare</button>
+    <button id="rSalva" type="button" class="pieno">Scarica e sostituisci</button>
+    <button id="rRiparti" type="button">Sostituisci senza scaricare</button>
     <button id="rAnnulla" type="button">Annulla</button>
   </div>
 </dialog>
@@ -578,7 +577,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     $('zAudio').classList.toggle('pieno', n > 0);
     $('sAudio').innerHTML = n
       ? '<span class="nomefile">' + n + (n === 1 ? ' file scelto' : ' file scelti') + '</span><br>' + mb(tot) + ' · tocca per aggiungerne altri'
-      : 'Tocca per sceglierli, o trascinali qui. Puoi selezionarne più di uno insieme.';
+      : 'Tocca per sceglierli, anche tutti insieme.';
     var ol = $('scelti');
     ol.innerHTML = '';
     S.files.forEach(function (f, i) {
@@ -600,17 +599,17 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     if (m) {
       var nb = S.md.ordine.reduce(function (t, nome) { return t + S.md.perFile[nome].length; }, 0);
       $('sMd').innerHTML = '<span class="nomefile">' + esc(m.name) + '</span><br>'
-        + nb + (nb === 1 ? ' brano salvato' : ' brani salvati') + ' · tocca per cambiarlo'
+        + nb + (nb === 1 ? ' brano' : ' brani') + ' · tocca per cambiarlo'
         + (n ? '' : '<br>Ora carica qui sopra gli stessi MP3.');
     } else if (S.mdErrore) {
-      $('sMd').textContent = 'Il file «' + S.mdErrore + '» non contiene la tabella dei brani. Scegli il file ritaglio-prova-(data).md creato con «Scarica le modifiche».';
+      $('sMd').textContent = '«' + S.mdErrore + '» non è il file giusto. Scegli ritaglio-prova-(data).md.';
     } else {
-      $('sMd').textContent = 'Solo se riprendi un lavoro: tocca per scegliere il file creato con «Scarica le modifiche», o trascinalo qui.';
+      $('sMd').textContent = 'Scegli il file ritaglio-prova-(data).md';
     }
     // Se ci sono già brani preparati, il tasto riporta a quel lavoro (e intanto applica file nuovi o il lavoro salvato).
     var gia = S.rows.length > 0;
     $('notaLavoro').hidden = !gia;
-    $('btnCrea').textContent = gia ? 'Torna ai brani' : 'Prepara i brani';
+    $('btnCrea').textContent = gia ? 'Torna ai brani' : 'Mostra i brani';
     $('btnCrea').disabled = !n;
   }
   // Il lavoro salvato si legge appena scelto: se è il file sbagliato, il riquadro lo dice subito.
@@ -857,7 +856,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     (S.mdLettura || Promise.resolve()).then(prossimo).then(function () {
       $('avanza').hidden = true;
       if (!rows.length) {
-        $('errCarica').textContent = 'Non riesco a leggere nessuno di questi file. Controlla che siano MP3.';
+        $('errCarica').textContent = 'Non riesco a leggere nessuno di questi file. Ricopiali dal registratore e riprova.';
         aggiornaZone();
         return;
       }
@@ -905,7 +904,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
       var s = Math.max(0, Math.min(dur, r.start)), e = Math.max(0, Math.min(dur, r.end));
       if (e <= s) { a.problems.push({ lvl: 'block', txt: 'La fine viene prima dell’inizio. Tocca la matita e correggila.' }); a.blocked = true; }
       if (!a.blocked) {
-        if (r.edited && e - s < 30) a.problems.push({ lvl: 'warn', txt: 'Il brano ritagliato dura solo ' + fmtDur(e - s) + ': controlla inizio e fine.' });
+        if (r.edited && e - s < 30) a.problems.push({ lvl: 'warn', txt: 'Dura solo ' + fmtDur(e - s) + ': controlla inizio e fine.' });
         // Il taglio è esatto: niente cuscinetto, valgono l'inizio e la fine scritti.
         a.cutS = s; a.cutE = e;
         var f0 = Math.max(0, Math.min(inf.frames - 1, Math.floor(s * inf.sr / inf.spf)));
@@ -921,7 +920,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
       // Il giudizio va nel nome del file, non nel titolo ID3.
       a.fileZip = a.file + (r.rating ? ' [' + r.rating + ']' : '');
       // Copia con il titolo ancora preso dall'originale: va da controllare finché non lo cambi (ma si può anche tenere così).
-      if (r.copia && / \[copia\]$/.test(String(r.titolo || '').trim()) && !a.blocked) a.problems.push({ lvl: 'warn', txt: 'Questa copia ha ancora il titolo dell’originale: il file si chiamerà «' + esc(a.fileZip) + '.mp3». Tocca la matita per cambiarlo.' });
+      if (r.copia && / \[copia\]$/.test(String(r.titolo || '').trim()) && !a.blocked) a.problems.push({ lvl: 'warn', txt: 'Ha ancora il titolo dell’originale. Se vuoi, cambialo con la matita.' });
       r.a = a;
       if (a.blocked) { r.sel = false; r.wasBlocked = true; }
       else if (r.wasBlocked) { r.sel = true; r.wasBlocked = false; }
@@ -957,7 +956,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
       chk.className = 'chk';
       var cb = document.createElement('input');
       cb.type = 'checkbox'; cb.checked = r.sel; cb.disabled = a.blocked;
-      cb.setAttribute('aria-label', 'Includi ' + a.file);
+      cb.setAttribute('aria-label', 'Seleziona ' + a.file);
       cb.addEventListener('change', function () { r.sel = cb.checked; aggiornaConto(); });
       chk.appendChild(cb);
 
@@ -992,7 +991,8 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
         bl.type = 'button';
         bl.className = 'ic segnale' + (a.blocked ? '' : ' avvisa');
         bl.innerHTML = a.blocked ? ICONE.blocco : ICONE.avviso;
-        bl.setAttribute('aria-label', (a.blocked ? 'Problema: il brano non si può tagliare' : 'Avviso') + ' (' + a.problems.length + ')');
+        bl.title = a.blocked ? 'Da correggere' : 'Da controllare';
+        bl.setAttribute('aria-label', (a.blocked ? 'Da correggere: ' : 'Da controllare: ') + a.file);
         bl.setAttribute('aria-expanded', r.open ? 'true' : 'false');
         bl.dataset.riga = idx; bl.dataset.tipo = 'avviso';
         bl.addEventListener('click', function () { r.open = !r.open; disegna(); fuocoSu(r, 'avviso'); });
@@ -1002,6 +1002,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
       bp.type = 'button'; bp.className = 'ic play'; bp.dataset.id = r.id;
       bp.dataset.nome = a.file;
       bp.innerHTML = ICONE.play; bp.disabled = a.blocked;
+      bp.title = 'Ascolta';
       bp.setAttribute('aria-label', 'Ascolta ' + a.file);
       bp.addEventListener('click', function () { anteprima(r); });
       az.appendChild(bp);
@@ -1009,6 +1010,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
       be.type = 'button'; be.className = 'ic';
       be.dataset.riga = idx; be.dataset.tipo = 'matita';
       be.innerHTML = ICONE.matita;
+      be.title = 'Modifica';
       be.setAttribute('aria-label', 'Modifica ' + a.file);
       be.addEventListener('click', function () { apriModifica(r); });
       az.appendChild(be);
@@ -1035,11 +1037,13 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     scriviGruppo();
     var nf = $('notaFalliti');
     nf.hidden = !S.falliti.length;
-    nf.textContent = S.falliti.length ? 'Non sono riuscito a leggere ' + (S.falliti.length === 1 ? 'il file ' : 'i file ') + S.falliti.join(', ') + ': non è un MP3 valido e non compare nell’elenco.' : '';
+    nf.textContent = S.falliti.length
+      ? 'Non riesco a leggere ' + S.falliti.join(', ') + '. ' + (S.falliti.length === 1 ? 'Ricopialo' : 'Ricopiali') + ' dal registratore e riprova.'
+      : '';
     var nm = $('notaMancanti');
     nm.hidden = !S.mancanti.length;
     nm.textContent = S.mancanti.length
-      ? 'Nel lavoro salvato ci sono brani anche ' + (S.mancanti.length === 1 ? 'del file ' : 'dei file ') + S.mancanti.join(', ') + ', che non hai caricato. Per ritrovarli, tocca «Cambia file» e ' + (S.mancanti.length === 1 ? 'aggiungilo.' : 'aggiungili.')
+      ? 'Per riprendere tutto il lavoro ' + (S.mancanti.length === 1 ? 'manca ' : 'mancano ') + S.mancanti.join(', ') + ': ' + (S.mancanti.length === 1 ? 'aggiungilo' : 'aggiungili') + ' da «Cambia file».'
       : '';
     aggiornaConto();
     aggiornaPlay();
@@ -1127,7 +1131,8 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
       var on = in_corso && String(anteprimaId) === b.dataset.id;
       b.classList.toggle('attivo', on);
       b.innerHTML = on ? ICONE.pausa : ICONE.play;
-      b.setAttribute('aria-label', (on ? 'Pausa ' : 'Ascolta ') + (b.dataset.nome || ''));
+      b.setAttribute('aria-label', (on ? 'Pausa: ' : 'Ascolta ') + (b.dataset.nome || ''));
+      b.title = on ? 'Pausa' : 'Ascolta';
     });
     $('pGioca').innerHTML = in_corso ? ICONE.pausa : ICONE.play;
     $('pGioca').setAttribute('aria-label', in_corso ? 'Pausa' : 'Ascolta');
@@ -1175,7 +1180,6 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     $('eChiudi').textContent = r.nuova ? 'Annulla' : 'Chiudi';   // per una copia nuova chiudere vuol dire rinunciarci
     $('eOrigine').textContent = 'File: ' + r.file.name + ' · dura ' + fmtDur(r.info.dur);
     $('eNome').value = r.titolo || '';
-    $('eNome').placeholder = 'Per esempio Bella ciao';
     if (!$('eRating').options.length) {
       var selR = $('eRating');
       var vuoto = document.createElement('option'); vuoto.value = ''; vuoto.textContent = '—'; selR.appendChild(vuoto);
@@ -1535,7 +1539,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
       occupato(false);
-      fatto('Brani pronti', 'Ho creato ' + sel.length + (sel.length === 1 ? ' brano' : ' brani') + ' nel file ' + nomeZip() + '. Lo trovi tra i download del tuo dispositivo.');
+      fatto('Brani scaricati', nomeZip() + ' è tra i download, con ' + sel.length + (sel.length === 1 ? ' brano.' : ' brani.'));
     }).catch(function () {
       occupato(false);
       $('errZip').textContent = 'Non sono riuscito a preparare lo ZIP. Prova con meno brani alla volta.';
@@ -1569,7 +1573,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     if (!S.rows.length) return;
     audio.pause();
     var nome = scaricaMd();
-    fatto('Modifiche scaricate', 'Ho creato il file ' + nome + ' con titoli, giudizi e tagli di tutti i brani. Lo trovi tra i download del tuo dispositivo. Per riprendere il lavoro, nella prima schermata carica gli stessi MP3 e, nel riquadro «Lavoro salvato», scegli questo file.');
+    fatto('Modifiche scaricate', nome + ' è tra i download. Per riprendere, caricalo insieme agli stessi MP3.');
   });
 
   /* ---------- Schermata 3 ---------- */
