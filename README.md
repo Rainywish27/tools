@@ -8,7 +8,7 @@ I due strumenti qui sotto lavorano in coppia: **Parziali** segna i tempi durante
 
 - **[Parziali della prova](parziali/)** — timer da usare durante la prova: segni l'inizio e la fine di ogni brano e alla fine esporti il file dei parziali (`.md`) con i tempi. Lo stato resta salvato nel browser (`localStorage`), così la pagina si può chiudere e riaprire senza perdere i segni.
 - **[Taglia la prova in brani](taglia-prova/)** — carica una registrazione MP3 e il file dei parziali (`.md`) e taglia l'audio in brani. L'elaborazione avviene interamente nel browser, sul dispositivo: nessun file viene caricato su server.
-- **[Ritaglia i brani](ritaglia-brani/)** — per le prove già divise in file: carica tutti gli MP3 della prova (uno per brano), dai a ciascuno titolo e giudizio, ritaglia inizio e fine con lo stesso editor di "Taglia la prova" e scarica i brani in uno ZIP. Ogni file nello ZIP tiene il nome del file originale con il titolo in coda (per l'archivio). "Scarica le modifiche" crea un file `.md` (una riga per brano: file, titolo, inizio, fine, giudizio) che, ricaricato insieme agli stessi MP3, fa riprendere il lavoro. Anche qui tutto avviene nel browser.
+- **[Ritaglia i brani](ritaglia-brani/)** — per le prove già divise in file: carica tutti gli MP3 della prova (uno per brano), dai a ciascuno titolo e giudizio, ritaglia inizio e fine con lo stesso editor di "Taglia la prova" e scarica i brani in uno ZIP. Ogni file nello ZIP si chiama come in lista: numero e titolo (`01 - Fraseggi.mp3`), oppure `01 - Brano.mp3` se non ha titolo. "Scarica le modifiche" crea un file `.md` (una riga per brano: file, titolo, inizio, fine, giudizio) che, ricaricato insieme agli stessi MP3, fa riprendere il lavoro. Anche qui tutto avviene nel browser.
 
 ## Gruppi
 

@@ -547,7 +547,6 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
   function chiave(f) { return f.name + '|' + f.size + '|' + f.lastModified; }
   function isMp3(f) { return /\.mp3$/i.test(f.name) || f.type === 'audio/mpeg' || f.type === 'audio/mp3'; }
   function isMd(f) { return /\.(md|markdown|txt)$/i.test(f.name) || /^text\//.test(f.type); }
-  function stem(nome) { return String(nome || '').replace(/\.[^.]+$/, ''); }
   // Un brano ha lavoro da non perdere se ha titolo, giudizio o tagli.
   function lavorato(r) { return !!(r.titolo || r.rating || r.edited); }
   var collator = window.Intl ? new Intl.Collator('it', { numeric: true, sensitivity: 'base' }) : null;
@@ -897,6 +896,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
   /* ============================================================
      Analisi dei brani: tagli, problemi, nomi dei file
      ============================================================ */
+  var SENZA_TITOLO = 'Brano';
   function analizza() {
     S.rows.forEach(function (r, idx) {
       r.id = idx + 1;
@@ -914,43 +914,17 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
         a.bytes = inf.offs[f1] - inf.offs[f0];
         a.len = e - s;
       }
-      // Per l'archivio il nome del file parte sempre da quello originale; il titolo va in coda.
-      // Così copie dello stesso file restano riconoscibili e si distinguono per titolo.
-      var orig = pulisciNome(stem(r.file.name)), tit = pulisciNome(r.titolo);
-      a.titolo = tit;
-      a.etichetta = tit || orig;                    // ciò che si legge in lista
-      a.base = tit ? (orig ? orig + ' - ' + tit : tit) : orig;
-      a.noName = !a.base;
-      if (a.noName) a.base = 'Brano ' + p2(idx + 1);
-      if (!a.etichetta) a.etichetta = a.base;
-      r.a = a;
-      if (a.blocked) { r.sel = false; r.wasBlocked = true; }
-      else if (r.wasBlocked) { r.sel = true; r.wasBlocked = false; }
-    });
-
-    // titoli doppi (tra i brani che si possono tagliare): numero in fondo al titolo
-    var gruppi = {};
-    S.rows.forEach(function (r, idx) {
-      if (r.a.blocked) return;
-      var k = r.a.base.toLowerCase();
-      (gruppi[k] = gruppi[k] || []).push(idx);
-    });
-    var usati = {};
-    S.rows.forEach(function (r, idx) {
-      var a = r.a, k = a.base.toLowerCase();
-      a.file = a.base;
-      if (!a.blocked && gruppi[k].length > 1) {
-        var altri = gruppi[k].filter(function (j) { return j !== idx; }).map(function (j) { return j + 1; });
-        a.file = a.base + ' - ' + p2(idx + 1);
-        a.problems.push({ lvl: 'warn', txt: 'Questo brano avrebbe lo stesso nome di file del brano ' + altri.join(', ') + ': in fondo aggiungo « - ' + p2(idx + 1) + '». Per distinguerli, tocca la matita e dagli un titolo.' });
-      }
-      if (a.noName && !a.blocked) a.problems.push({ lvl: 'warn', txt: 'Il brano non ha nome: il file si chiamerà «' + esc(a.file) + '». Tocca la matita per dargli un titolo.' });
-      while (usati[a.file.toLowerCase()]) a.file += ' bis';
-      usati[a.file.toLowerCase()] = 1;
+      // In lista e nel file si legge lo stesso nome: numero in lista + titolo; senza titolo, «Brano».
+      // Il numero è diverso per ogni brano: due file non possono avere lo stesso nome.
+      a.base = pulisciNome(r.titolo) || SENZA_TITOLO;
+      a.file = p2(idx + 1) + ' - ' + a.base;
       // Il giudizio va nel nome del file, non nel titolo ID3.
       a.fileZip = a.file + (r.rating ? ' [' + r.rating + ']' : '');
       // Copia con il titolo ancora preso dall'originale: va da controllare finché non lo cambi (ma si può anche tenere così).
       if (r.copia && / \[copia\]$/.test(String(r.titolo || '').trim()) && !a.blocked) a.problems.push({ lvl: 'warn', txt: 'Questa copia ha ancora il titolo dell’originale: il file si chiamerà «' + esc(a.fileZip) + '.mp3». Tocca la matita per cambiarlo.' });
+      r.a = a;
+      if (a.blocked) { r.sel = false; r.wasBlocked = true; }
+      else if (r.wasBlocked) { r.sel = true; r.wasBlocked = false; }
     });
   }
 
@@ -983,7 +957,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
       chk.className = 'chk';
       var cb = document.createElement('input');
       cb.type = 'checkbox'; cb.checked = r.sel; cb.disabled = a.blocked;
-      cb.setAttribute('aria-label', 'Includi ' + a.etichetta);
+      cb.setAttribute('aria-label', 'Includi ' + a.file);
       cb.addEventListener('change', function () { r.sel = cb.checked; aggiornaConto(); });
       chk.appendChild(cb);
 
@@ -991,8 +965,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
       corpo.className = 'corpo';
       var t = document.createElement('div');
       t.className = 'titolo';
-      // In lista si legge il titolo; senza titolo, il nome del file originale.
-      t.textContent = p2(idx + 1) + '. ' + a.etichetta + (faccia(r.rating) ? '  ' + faccia(r.rating) : '');
+      t.textContent = a.file + (faccia(r.rating) ? '  ' + faccia(r.rating) : '');
       var d = document.createElement('div');
       d.className = 'tempi';
       if (a.blocked) {
@@ -1006,13 +979,11 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
         d.appendChild(document.createTextNode(' · dura ' + fmtDur(a.len) + ' · ' + mb(a.bytes)));
       }
       corpo.appendChild(t); corpo.appendChild(d);
-      // Il nome del file che finirà nello ZIP, solo se dice qualcosa in più del titolo in lista.
-      if (a.titolo || a.file !== a.etichetta) {
-        var o = document.createElement('div');
-        o.className = 'origine';
-        o.textContent = 'File: ' + a.fileZip + '.mp3';
-        corpo.appendChild(o);
-      }
+      // Da quale registrazione viene: senza titolo i brani si chiamano tutti «Brano».
+      var o = document.createElement('div');
+      o.className = 'origine';
+      o.textContent = 'Da ' + r.file.name;
+      corpo.appendChild(o);
 
       var az = document.createElement('div');
       az.className = 'azioniriga';
@@ -1029,23 +1000,23 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
       }
       var bp = document.createElement('button');
       bp.type = 'button'; bp.className = 'ic play'; bp.dataset.id = r.id;
-      bp.dataset.nome = a.etichetta;
+      bp.dataset.nome = a.file;
       bp.innerHTML = ICONE.play; bp.disabled = a.blocked;
-      bp.setAttribute('aria-label', 'Ascolta ' + a.etichetta);
+      bp.setAttribute('aria-label', 'Ascolta ' + a.file);
       bp.addEventListener('click', function () { anteprima(r); });
       az.appendChild(bp);
       var be = document.createElement('button');
       be.type = 'button'; be.className = 'ic';
       be.dataset.riga = idx; be.dataset.tipo = 'matita';
       be.innerHTML = ICONE.matita;
-      be.setAttribute('aria-label', 'Modifica ' + a.etichetta);
+      be.setAttribute('aria-label', 'Modifica ' + a.file);
       be.addEventListener('click', function () { apriModifica(r); });
       az.appendChild(be);
       var bc = document.createElement('button');
       bc.type = 'button'; bc.className = 'ic';
       bc.innerHTML = ICONE.copia;
       bc.title = 'Duplica';
-      bc.setAttribute('aria-label', 'Duplica ' + a.etichetta);
+      bc.setAttribute('aria-label', 'Duplica ' + a.file);
       bc.addEventListener('click', function () { duplica(r); });
       az.appendChild(bc);
 
@@ -1373,13 +1344,13 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
   /* ---------- Copie: più brani dallo stesso file ---------- */
   var nCopie = 0;
   // La copia parte dallo stesso file e dagli stessi tagli, senza giudizio, e con il titolo dell'originale più « [copia]»:
-  // così è chiaro che va cambiato (come in "Taglia la prova").
+  // così è chiaro che va cambiato. Una copia di una copia ne ha due.
   function nuovaCopia(r) {
-    var t = String(r.titolo || '').trim();
+    var t = String(r.titolo || '').trim() || SENZA_TITOLO;
     return {
       key: r.fileKey + '#' + (++nCopie), fileKey: r.fileKey, copia: true,
       file: r.file, info: r.info, url: null,
-      titolo: t ? t.replace(/ \[copia\]$/, '') + ' [copia]' : '', rating: '',
+      titolo: t + ' [copia]', rating: '',
       start: r.start, end: r.end, edited: r.edited,
       sel: true, wasBlocked: false, open: false
     };
@@ -1467,7 +1438,7 @@ ol.scelti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
   function tagId3(r, idx, total) {
     var album = S.date ? 'Prova del ' + S.date.split('-').reverse().join('/') : 'Prova';
     var frames = [
-      frameId3('TIT2', r.a.file),
+      frameId3('TIT2', r.a.base),               // titolo senza numero: il numero è già in TRCK
       frameId3('TPE1', gruppo().nome),          // artista
       frameId3('TPE2', gruppo().nome),          // artista dell'album: tiene unite le tracce nei lettori musicali
       frameId3('TALB', album),
